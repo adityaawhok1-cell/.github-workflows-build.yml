@@ -1,0 +1,2786 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pustaka</title>
+<style>
+  :root { --bg:#f6f7f9; --fg:#1d2330; --muted:#667085; --card:#fff; --line:#d9dde5; --accent:#2f5bea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171d; --fg:#e8eaf0; --muted:#98a1b3; --card:#1d222c; --line:#323948; --accent:#7b9bff; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- Beranda ---------- */
+  #home { position: absolute; inset: 0; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 16px 32px; -webkit-overflow-scrolling: touch; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 750; letter-spacing: -.01em; margin: 8px 0 14px; }
+  h2 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0; }
+  .sec { margin-top: 22px; }
+  .hh { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; }
+  .lnk { background: none; border: 0; color: var(--accent); font-size: 13px; font-weight: 650; min-height: 40px; padding: 0 4px 0 12px; cursor: pointer; }
+  #drop { border-radius: 14px; }
+  #drop.over { outline: 2px dashed var(--accent); outline-offset: 4px; }
+  .acts { display: flex; gap: 8px; }
+  .acts > * { flex: 1 1 0; min-width: 0; }
+  #addRow { display: contents; }
+  .btn, .btn2 { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 8px; border-radius: 12px; font-size: 14px; font-weight: 650; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--fg); white-space: nowrap; }
+  .btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn input { display: none; }
+  .btn:active, .btn2:active { filter: brightness(.9); }
+  #loading, #err { font-size: 13px; margin-top: 10px; }
+  #loading { color: var(--muted); }
+  #err { color: #d92d20; white-space: pre-wrap; }
+  #loading:empty, #err:empty { display: none; }
+  .note { color: var(--muted); font-size: 12px; margin: 10px 2px 0; text-align: center; }
+  /* terakhir dibaca: baris sampul yang bisa digeser */
+  #hist { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+  #hist::-webkit-scrollbar { display: none; }
+  .hist { flex: none; width: 88px; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .hist .th { position: relative; height: 122px; border-radius: 8px; overflow: hidden; background: var(--line); }
+  .hist .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hist .th .ph { padding: 8px; font-size: 11px; font-weight: 650; line-height: 1.25; color: var(--muted); overflow: hidden; }
+  .hist .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.35); }
+  .hist .bar i { display: block; height: 100%; background: var(--accent); }
+  .hist .rm { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; background: rgba(200,40,30,.9); color: #fff; font-weight: 700; font-size: 13px; }
+  .hist.arm .rm { display: flex; }
+  .hist .t { margin-top: 6px; font-size: 12px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hist:active .th { opacity: .8; }
+  /* pustaka */
+  .fb { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 0; background: none; border: 0; color: var(--fg); font-size: 18px; font-weight: 700; letter-spacing: -.01em; cursor: pointer; max-width: 70%; }
+  .fb span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fb i { font-style: normal; font-size: 13px; color: var(--muted); }
+  .lrow { display: flex; gap: 8px; margin-bottom: 6px; }
+  #libQ, #libSort { height: 44px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; font: inherit; }
+  #libQ { flex: 1; min-width: 0; padding: 0 14px; }
+  #libSort { padding: 0 8px; }
+  .book { display: flex; align-items: center; gap: 12px; margin: 0 -8px; padding: 8px; border-radius: 12px; cursor: pointer; }
+  .book:active { background: rgba(128,128,128,.14); }
+  .book .cv { position: relative; flex: none; width: 44px; height: 62px; border-radius: 6px; overflow: hidden; background: var(--line); }
+  .book .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .book .cv .bd { width: 100%; height: 100%; border-radius: 0; }
+  .book .cv .ex { position: absolute; left: 0; bottom: 0; font-size: 8px; font-weight: 800; padding: 1px 4px; background: rgba(0,0,0,.62); color: #fff; border-top-right-radius: 5px; letter-spacing: .03em; }
+  .book .bd { flex: none; display: flex; align-items: center; justify-content: center; background: var(--line); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .03em; }
+  .book .bd.pdf { background: #fde8e6; color: #c4321f; }
+  .book .bd.cbz { background: #e5eefe; color: #2f5bea; }
+  .book .bd.epb { background: #f3e8fd; color: #8a3fc4; }
+  .book .bd.mht { background: #e6f6ea; color: #1f8a3b; }
+  .book .bd.art { background: #fff1de; color: #b4620a; }
+  @media (prefers-color-scheme: dark) { .book .bd.epb { background: #2d2040; color: #cfa6f5; } .book .bd.pdf { background: #3a2220; color: #ff8a7a; } .book .bd.cbz { background: #202b44; color: #9db6ff; } .book .bd.mht { background: #1d3325; color: #7fd695; } .book .bd.art { background: #3a2a14; color: #ffc27a; } }
+  .book .gr2 { min-width: 0; flex: 1; }
+  .book .t { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .book .m { color: var(--muted); font-size: 12px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book .m { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .book .m .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book .m .rt { border: 0; font-family: inherit; cursor: pointer; min-height: 28px; flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px; background: #ffefc2; color: #7a4b00; font-size: 13px; font-weight: 700; line-height: 20px; }
+  .book .m .rt.no { background: transparent; color: var(--muted); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+  .book .m .rt:active { filter: brightness(.9); }
+  @media (prefers-color-scheme: dark) { .book .m .rt { background: #43361a; color: #ffd978; } .book .m .rt.no { background: transparent; color: var(--muted); } }
+  .book .mo { flex: none; width: 44px; height: 44px; margin-right: -6px; background: none; border: 0; border-radius: 50%; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+  .book .mo:active { background: rgba(128,128,128,.2); }
+  #fs { position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,.5); display: none; align-items: flex-end; }
+  #fs.on { display: flex; }
+  #fbox { width: 100%; max-width: 640px; margin: 0 auto; max-height: 82%; overflow-y: auto; background: var(--card); color: var(--fg); border-radius: 20px 20px 0 0; padding: 6px 10px max(14px, env(safe-area-inset-bottom)); }
+  #fbox .tt { font-size: 13px; font-weight: 650; color: var(--muted); padding: 14px 8px 6px; }
+  #fbox .fr { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 2px 0 10px; border-radius: 12px; cursor: pointer; }
+  #fbox .fr:active { background: rgba(128,128,128,.14); }
+  #fbox .fr .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+  #fbox .fr.on .n { color: var(--accent); font-weight: 700; }
+  #fbox .fr .c { color: var(--muted); font-size: 14px; }
+  #fbox .fr .mo { flex: none; width: 44px; height: 44px; background: none; border: 0; border-radius: 50%; color: var(--muted); font-size: 22px; cursor: pointer; }
+  #fbox .fsep { height: 1px; background: var(--line); margin: 6px 10px; }
+  #fbox .fbtn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+  #fbox .fbtn.sec { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  #fbox .fbtn.dng { background: transparent; color: #d92d20; border: 1px solid var(--line); }
+  #rvm .rvc .rm { display: block; width: 100%; margin-top: 8px; background: none; border: 0; color: #ff8a7a; font-size: 13px; font-weight: 650; padding: 10px; }
+  #rvm { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #rvm.on { display: flex; }
+  #rvm .rvc { background: #1d222c; color: #e8eaf0; border-radius: 16px; padding: 16px; width: min(420px, 100%); }
+  #rvm .rvt { font-weight: 650; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #rvm .rvs { display: flex; justify-content: center; gap: 6px; margin: 6px 0 12px; }
+  #rvm .rvs button { background: none; border: 0; font-size: 38px; line-height: 1; color: #4a5163; padding: 0 2px; }
+  #rvm .rvs button.on { color: #f5b301; }
+  #rvm textarea { width: 100%; min-height: 110px; background: #14171d; color: #e8eaf0; border: 1px solid #323948; border-radius: 10px; padding: 10px; font: inherit; resize: none; }
+  #rvm .rvb { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  #rvm .rvb .sp { flex: 1; }
+  #rvm .rvb button { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 650; background: #2a303c; color: #fff; }
+  #rvm .rvb .pri { background: #2f5bea; }
+  #rvm .rvb .del { background: none; color: #ff8a7a; padding: 10px 6px; }
+  #revBtn { flex: none; padding: 6px 10px; display: flex; align-items: center; gap: 4px; font-size: 13px; }
+  #revBtn svg { width: 20px; height: 20px; margin: 0; }
+
+  /* ---------- Pembaca ---------- */
+  #reader { position: absolute; inset: 0; background: #000; color: #fff; display: none; }
+  #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #pg { position: absolute; left: 0; top: 0; max-width: none; max-height: none; will-change: left, top, width, height; -webkit-user-drag: none; display: none; }
+  #stage.web { overflow-y: auto; touch-action: pan-y; }
+  #stage.web #pg { display: none !important; }
+  #strip { display: none; }
+  #stage.web #strip { display: block; }
+  #strip img { display: block; width: 100%; height: auto; min-height: 50vh; background: #111; }
+  #pgnum { position: absolute; right: 10px; bottom: 8px; font-size: 12px; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 10px; pointer-events: none; }
+  #spin { position: absolute; left: 50%; top: 50%; margin: -16px; width: 32px; height: 32px; border: 3px solid #555; border-top-color: #fff; border-radius: 50%; animation: r 0.8s linear infinite; display: none; pointer-events: none; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .ui { position: absolute; left: 0; right: 0; z-index: 6; background: #151921; transition: transform .18s ease; padding: 8px 12px; }
+  #reader.menu .ui { box-shadow: 0 0 24px rgba(0,0,0,.5); }
+  .ui .ib { background: transparent; }
+  .ui .ib:active { background: #2a303c; }
+  #top { border-bottom: 1px solid #262c38; }
+  #bottom, #fbottom { border-top: 1px solid #262c38; border-radius: 18px 18px 0 0; }
+  #top { top: 0; display: flex; align-items: center; gap: 8px; transform: translateY(-110%); padding-top: max(8px, env(safe-area-inset-top)); }
+  #bottom { bottom: 0; transform: translateY(110%); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #reader.menu #top, #reader.menu #bottom { transform: none; }
+  #ttl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+  #cnt { color: #c9d0de; font-size: 12px; background: #232936; border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; flex: none; }
+  .ib { background: #2a303c; border: 0; color: #fff; border-radius: 8px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+  .ib svg { display: block; width: 22px; height: 22px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #backBtn { padding: 8px 10px; }
+  #seek, #fseek { width: 100%; margin: 4px 0 6px; accent-color: #7b9bff; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .row .ib { flex: 1; min-width: 0; font-size: 13px; }
+  #toast { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 8px 14px; border-radius: 18px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 85%; text-align: center; }
+  #toast.show { opacity: 1; }
+
+  /* ---------- Mode teks (PDF dialirkan ulang seperti EPUB) ---------- */
+  #flow { position: absolute; inset: 0; overflow-y: auto; display: none; -webkit-overflow-scrolling: touch; --fbg: #fbfaf7; --ffg: #23262d; background: var(--fbg); color: var(--ffg); }
+  #flow.sepia { --fbg: #f1e6cc; --ffg: #3b2f1e; }
+  #flow.dark { --fbg: #14171d; --ffg: #d3d7e0; }
+  #fbody { position: relative; max-width: 44em; margin: 0 auto; font-size: var(--fs, 20px); font-family: var(--ff, Georgia, "Noto Serif", serif); hyphens: var(--hy, manual); -webkit-hyphens: var(--hy, manual); padding: calc(env(safe-area-inset-top, 0px) + 28px) 18px calc(env(safe-area-inset-bottom, 0px) + 90px); }
+  #fbody p { margin: 0 0 .8em; line-height: 1.65; text-align: var(--ta, left); overflow-wrap: anywhere; }
+  #fbody p.g { margin-top: 1.8em; }
+  #fbody p.im { text-align: center; margin: 1em 0; }
+  #fbody p.im img { max-width: 100%; max-height: calc(100vh - 150px); width: auto; height: auto; object-fit: contain; }
+  #fbody h2 { font-size: 1.25em; line-height: 1.35; margin: 1.8em 0 .8em; text-align: var(--tah, left); }
+  #flow.paged { overflow-y: hidden; }
+  #flow.paged #fbody { padding-bottom: 100vh; }
+  #pcT, #pcB { position: absolute; left: 0; right: 0; z-index: 2; display: none; pointer-events: none; background: var(--pcbg, #fbfaf7); }
+  #pcT { top: 0; }
+  #pcB { bottom: 0; }
+  #reader.flowing.hasinfo #pcB { bottom: var(--ih, 0px); }
+  #reader.flowing.pagedon #pcT, #reader.flowing.pagedon #pcB { display: block; }
+  #fprog { position: absolute; left: 0; right: 0; top: 38%; text-align: center; padding: 0 24px; display: none; }
+  #fprog .b { height: 6px; background: rgba(128,128,128,.3); border-radius: 3px; margin: 12px auto; max-width: 260px; overflow: hidden; }
+  #fprog .b i { display: block; height: 100%; width: 0; background: var(--accent); }
+  #fbottom { bottom: 0; transform: translateY(110%); display: none; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #reader.flowing #flow, #reader.flowing #fbottom { display: block; }
+  #reader.flowing #stage, #reader.flowing #bottom, #reader.flowing #pgnum, #reader.flowing #spin { display: none !important; }
+  #reader.menu #fbottom { transform: none; }
+  /* ---------- Bar ikon, bar info, sheet ---------- */
+  .gr { display: grid; gap: 6px; }
+  .gr .ib { min-width: 0; padding: 11px 2px; border-radius: 12px; }
+  #toast { z-index: 40; }
+  #info { position: absolute; left: 0; right: 0; bottom: 0; display: none; padding: 2px 14px max(6px, env(safe-area-inset-bottom)); font-size: 12px; line-height: 18px; background: var(--ibg, #fbfaf7); color: var(--ifg, #23262d); font-variant-numeric: tabular-nums; }
+  #reader.flowing.hasinfo #info { display: block; }
+  #reader.flowing.hasinfo #flow { bottom: var(--ih, 0px); }
+  #info .r1 { text-align: right; opacity: .65; }
+  #info .r1:empty { display: none; }
+  #info .r2 { display: flex; align-items: center; gap: 10px; }
+  #info .l { flex: none; display: flex; align-items: center; gap: 8px; }
+  #info .c { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+  #info .r { flex: none; }
+  .bat { display: inline-block; position: relative; border: 1.5px solid currentColor; border-radius: 3px; padding: 0 3px; font-size: 11px; font-weight: 700; line-height: 14px; min-width: 22px; text-align: center; margin-right: 3px; }
+  .bat::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 6px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .bat.chg { background: rgba(60,180,90,.35); }
+  #sheet { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,.55); display: none; align-items: flex-end; }
+  #sheet.on { display: flex; }
+  #sbox { width: 100%; max-height: 82%; overflow-y: auto; background: #1d222c; color: #e8eaf0; border-radius: 16px 16px 0 0; padding: 14px 14px max(16px, env(safe-area-inset-bottom)); }
+  #sbox h3 { margin: 2px 0 10px; font-size: 17px; }
+  #sbox h4 { margin: 16px 0 6px; font-size: 12px; color: #98a1b3; letter-spacing: .04em; text-transform: uppercase; }
+  #sbox .hint { color: #98a1b3; font-size: 12px; margin: 8px 2px 0; }
+  .si { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 10px; cursor: pointer; }
+  .si.sel { background: #2a3350; }
+  .si svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .si .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .si input[type=checkbox] { width: 20px; height: 20px; accent-color: #7b9bff; flex: none; }
+  .si .mv { background: #2a303c; border: 0; color: #fff; border-radius: 8px; width: 34px; height: 34px; padding: 0; flex: none; }
+  .si .mv svg { width: 18px; height: 18px; margin: auto; display: block; }
+  .si .mv:disabled { opacity: .3; }
+  .sbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 10px; background: #2a303c; color: #fff; font-weight: 650; cursor: pointer; }
+  .sbtn.pri { background: #2f5bea; }
+  .sbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* ---------- Sorotan & catatan ---------- */
+  .hl { color: inherit; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hl.s0 { background: var(--hb, #f9d55b80); }
+  .hl.s1 { text-decoration: underline; text-decoration-color: var(--hc); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .hl.s2 { text-decoration: line-through; text-decoration-color: var(--hc); text-decoration-thickness: 2px; }
+  .hl.s3 { text-decoration: underline wavy; text-decoration-color: var(--hc); text-underline-offset: 3px; }
+  .hl.n::after { content: ""; display: inline-block; width: .32em; height: .32em; border-radius: 50%; background: var(--hc); vertical-align: super; margin-left: 1px; }
+  #selbar { position: absolute; z-index: 25; display: none; background: #1d222c; color: #e8eaf0; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.45); padding: 6px; width: min(310px, 94vw); -webkit-user-select: none; user-select: none; }
+  #selbar .g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; align-items: center; justify-items: center; }
+  #selbar .g6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; align-items: center; justify-items: center; }
+  .sb-dot.pal { background: conic-gradient(#f66, #fd5, #6e6, #5cf, #a6f, #f66); }
+  #nbub { position: absolute; z-index: 24; display: none; max-width: min(280px, 82vw); max-height: 40vh; overflow: auto; padding: 10px 12px; border-radius: 10px; background: #1d222c; color: #f1f3f8; border: 1px solid #3a4152; font: 15px/1.4 system-ui, sans-serif; white-space: pre-wrap; word-break: break-word; box-shadow: 0 4px 16px rgba(0,0,0,.4); cursor: pointer; }
+  .cp-sw { display: flex; gap: 10px; justify-content: center; margin: 8px 0 14px; }
+  .cp-sw button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; background: var(--c); padding: 0; }
+  .cp-sw button.on { border-color: #fff; }
+  .cp-prev { background: #f4efe4; color: #222; border-radius: 10px; padding: 12px; font: 17px/1.5 Georgia, serif; margin-bottom: 12px; }
+  .cp-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; color: #c5cad6; }
+  .cp-row > span:first-child { width: 78px; flex: none; }
+  .cp-row input[type=range] { flex: 1; min-width: 0; height: 26px; }
+  .cp-row input[type=text] { flex: 1; background: #14171d; color: #e8eaf0; border: 1px solid #323948; border-radius: 8px; padding: 8px 10px; font: inherit; text-transform: uppercase; }
+  .cp-row .v { width: 38px; text-align: right; flex: none; }
+  #sbox input.hue { -webkit-appearance: none; appearance: none; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); border-radius: 13px; height: 14px; }
+  #sbox input.hue::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #2f5bea; }
+  #selbar .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 4px; }
+  .sb-b { background: none; border: 0; color: inherit; padding: 6px 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; border-radius: 8px; cursor: pointer; }
+  .sb-b svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sb-b.on { background: #2f3a5a; }
+  .sb-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; background: var(--c); padding: 0; margin: 6px 0; cursor: pointer; }
+  .sb-dot.on { border-color: #fff; }
+  #sheet.top { align-items: flex-start; padding-top: 12vh; }
+  #sheet.top #sbox { border-radius: 16px; margin: 0 10px; width: auto; flex: 1; }
+  #sbox textarea { width: 100%; min-height: 110px; background: #14171d; color: #e8eaf0; border: 1px solid #323948; border-radius: 10px; padding: 10px; font: inherit; resize: none; }
+  .nrow { display: flex; gap: 10px; align-items: flex-start; padding: 10px 6px; border-bottom: 1px solid #2a303c; cursor: pointer; }
+  .nrow .dot { width: 10px; align-self: stretch; border-radius: 5px; flex: none; background: var(--c); }
+  .nrow .bd { flex: 1; min-width: 0; }
+  .nrow .q { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .nrow .nn { font-size: 13px; color: #f9d55b; margin-top: 4px; white-space: pre-wrap; }
+  .nrow .pp { font-size: 11px; color: #98a1b3; margin-top: 2px; }
+  @media print {
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    #home { display: none !important; }
+    #reader { position: static !important; display: block !important; background: #fff !important; }
+    #reader > :not(#flow) { display: none !important; }
+    #flow { position: static !important; display: block !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+    #fbody { max-width: none; padding: 0; font: 12pt/1.5 Georgia, "Times New Roman", serif; }
+    #fbody p { line-height: 1.5; orphans: 3; widows: 3; }
+    #fbody h2 { break-after: avoid; }
+    #fprog { display: none !important; }
+  }
+
+  /* ===== Penyegaran tampilan (hanya CSS) ===== */
+  :root { --bg:#f4f5f8; --card:#fff; --line:#e3e6ee; --accent:#3b63f0; --r:16px; --shadow:0 1px 2px rgba(20,30,60,.06), 0 4px 14px rgba(20,30,60,.05); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101319; --card:#1a1f29; --line:#2a3040; --accent:#86a3ff; --shadow:none; } }
+  body { font-size: 16px; }
+  #home { padding: max(18px, env(safe-area-inset-top)) 18px 40px; }
+  h1 { font-size: 30px; font-weight: 800; margin: 10px 0 18px; }
+  h2 { font-size: 13px; letter-spacing: .02em; }
+  .sec { margin-top: 26px; }
+  .btn { min-height: 56px; border-radius: var(--r); font-size: 16px; box-shadow: 0 6px 18px rgba(59,99,240,.28); }
+  .btn2 { min-height: 56px; border-radius: var(--r); font-size: 15px; }
+  .btn:active, .btn2:active { transform: scale(.98); filter: none; }
+  .note { margin-top: 12px; font-size: 13px; }
+  /* terakhir dibaca: sampul lebih besar */
+  #hist { gap: 14px; }
+  .hist { width: 104px; }
+  .hist .th { height: 146px; border-radius: 12px; box-shadow: var(--shadow); }
+  .hist .t { font-size: 13px; margin-top: 8px; }
+  /* pustaka: kartu */
+  #lib { display: flex; flex-direction: column; gap: 8px; }
+  .book { margin: 0; padding: 10px 6px 10px 10px; background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .book .cv { width: 48px; height: 68px; border-radius: 8px; }
+  .book .t { font-size: 15px; }
+  #libQ, #libSort { height: 48px; border-radius: 14px; font-size: 15px; }
+  #libQ:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .lrow { margin-bottom: 12px; }
+  /* dialog ikut tema terang/gelap */
+  #rvm .rvc { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  #rvm textarea { background: var(--bg); color: var(--fg); border-color: var(--line); border-radius: 12px; }
+  #rvm .rvs button { color: var(--line); }
+  #rvm .rvs button.on { color: #f5b301; }
+  #rvm .rvb button { background: var(--bg); color: var(--fg); border-radius: 12px; padding: 12px 18px; }
+  #rvm .rvb .pri { background: var(--accent); color: #fff; }
+  #rvm .rvb .del { background: none; color: #d92d20; }
+  #fbox { border-radius: 24px 24px 0 0; }
+  #fbox .fbtn { border-radius: 14px; min-height: 52px; }
+  /* pembaca: bilah melayang, lembut, jempol-friendly */
+  .ui { background: rgba(21,25,33,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  #top { border-bottom: 0; }
+  #bottom, #fbottom { border-top: 0; border-radius: 22px 22px 0 0; padding-top: 12px; }
+  .ib { border-radius: 12px; min-height: 44px; }
+  .row { gap: 6px; flex-wrap: nowrap; }
+  .row .ib { font-size: 13px; padding: 8px 2px; }
+  #seek, #fseek { height: 28px; margin: 2px 0 10px; }
+  #cnt { font-size: 13px; padding: 5px 12px; }
+  #pgnum { font-size: 13px; padding: 3px 10px; background: rgba(0,0,0,.5); }
+  #toast { bottom: 110px; border-radius: 22px; padding: 10px 18px; font-size: 14px; }
+  #sbox { border-radius: 24px 24px 0 0; padding: 18px 16px max(20px, env(safe-area-inset-bottom)); }
+  .sbtn { border-radius: 14px; min-height: 48px; }
+  .si { padding: 10px 8px; }
+
+  /* ===== Hapus banyak halaman (kotak-kotak) ===== */
+  .pm-tabs { display: flex; gap: 6px; background: #14171d; border-radius: 14px; padding: 4px; margin: 2px 0 10px; }
+  .pm-tab { flex: 1; border: 0; background: transparent; color: #98a1b3; border-radius: 11px; padding: 10px 4px; font-weight: 650; font-size: 14px; }
+  .pm-tab.on { background: #2a3350; color: #fff; }
+  .pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pm-c { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: #0e1116; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .pm-c img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .15s; }
+  .pm-c .n { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); color: #fff; border-radius: 8px; padding: 1px 7px; }
+  .pm-c .ck { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(0,0,0,.35); color: transparent; font-size: 14px; line-height: 20px; text-align: center; font-weight: 800; }
+  .pm-c.on .ck { color: #fff; }
+  .pm-c.on { outline: 3px solid #ff6b5a; outline-offset: -3px; }
+  .pm-c.on img { opacity: .45; }
+  .pm-c.on .ck { background: #ff6b5a; border-color: #ff6b5a; }
+  .pm-grid.res .pm-c.on { outline-color: #5bd68a; }
+  .pm-grid.res .pm-c.on .ck { background: #3fbf72; border-color: #3fbf72; }
+  .pm-empty { color: #98a1b3; text-align: center; padding: 28px 8px; font-size: 14px; }
+  .pm-bar { position: sticky; bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); margin: 12px -16px calc(-1 * max(20px, env(safe-area-inset-bottom))); padding: 10px 16px max(14px, env(safe-area-inset-bottom)); background: #1d222c; border-top: 1px solid #2a303c; }
+  .pm-bar .lk { background: none; border: 0; color: #86a3ff; font-weight: 650; font-size: 13px; padding: 4px 2px 8px; }
+  .pm-bar .bt { display: flex; gap: 8px; }
+  .pm-bar .bt button { flex: 1; min-height: 48px; border: 0; border-radius: 14px; background: #2a303c; color: #fff; font-weight: 700; font-size: 15px; }
+  .pm-bar .bt .go { background: #e5483a; }
+  .pm-bar .bt .go.res { background: #2f9e5f; }
+  .pm-bar .bt .go:disabled { opacity: .35; }
+
+  /* ===== Layar penuh tanpa scroll halaman ===== */
+  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+  #home { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden !important; padding: max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom)); }
+  #home .wrap { height: 100%; max-width: 640px; display: flex; flex-direction: column; min-height: 0; }
+  #home h1 { flex: none; font-size: clamp(22px, 4.2vh, 30px); margin: 4px 0 clamp(8px, 1.8vh, 18px); }
+  #drop { flex: none; }
+  #drop .btn { min-height: clamp(46px, 7vh, 56px); }
+  #drop .note { margin-top: 8px; }
+  #histWrap { flex: none; margin-top: clamp(8px, 1.8vh, 22px); }
+  #hist .th, .hist .th { height: clamp(84px, 14vh, 122px); }
+  .hist { width: clamp(64px, 10vh, 88px); }
+  #libWrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(6px, 1.4vh, 18px); }
+  #libWrap .hh, #libWrap .lrow { flex: none; }
+  #lib { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #lib::-webkit-scrollbar { display: none; }
+
+  /* ===== Potong & ekspor ===== */
+  #sbox .rng { display: flex; gap: 10px; margin: 4px 0 8px; }
+  #sbox .rng label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #98a1b3; }
+  #sbox .rng input { height: 46px; border-radius: 10px; border: 1px solid #323948; background: #14171d; color: #e8eaf0; font: inherit; font-size: 17px; text-align: center; width: 100%; }
+  #sbox .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  #sbox .chips button { border: 1px solid #323948; background: #232935; color: #e8eaf0; border-radius: 999px; padding: 7px 12px; font-size: 13px; }
+  #sbox .cutinfo { font-size: 13px; color: #98a1b3; margin: 2px 2px 8px; }
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="wrap">
+    <h1>Pustaka</h1>
+    <div id="drop">
+      <div class="acts">
+        <label class="btn">Buka file<input id="file" type="file" multiple></label>
+        <div id="addRow" style="display:none"><button class="btn2" id="addBooks"></button><button class="btn2" id="addFolder"></button></div>
+      </div>
+      <div id="loading"></div>
+      <div id="err"></div>
+      <div class="note">Mendukung PDF · EPUB · CBZ · MHTML · artikel (HTML, TXT, MD) · gambar<br>Ketuk layar saat membaca untuk membuka menu</div>
+    </div>
+    <div id="histWrap" class="sec" style="display:none"><div class="hh"><h2>Terakhir dibaca</h2><button id="clrAll" class="lnk">Hapus semua</button></div><div id="hist"></div></div>
+    <div id="libWrap" class="sec" style="display:none">
+      <div class="hh"><button id="folderBtn" class="fb"></button><button id="libRefresh" class="lnk">Segarkan</button></div>
+      <div class="lrow"><input id="libQ" type="search" placeholder="Cari judul…" autocomplete="off"><select id="libSort"><option value="az">A–Z</option><option value="star">★ Rating</option></select></div>
+      <div id="lib"></div>
+    </div>
+  </div>
+</div>
+
+<div id="fs"><div id="fbox"></div></div>
+
+<div id="rvm"><div class="rvc"><div class="rvt"></div><div class="rvs" id="rvs"></div><textarea id="rvta" placeholder="Tulis ulasan…"></textarea><div class="rvb"><button class="del" id="rvDel">Hapus</button><span class="sp"></span><button id="rvCancel">Batal</button><button class="pri" id="rvSave">Simpan</button></div><button class="rm" id="rvRm" style="display:none">Keluarkan dari pustaka</button></div></div>
+
+<div id="reader">
+  <div id="stage">
+    <img id="pg" alt="">
+    <div id="strip"></div>
+  </div>
+  <div id="flow" class="paper serif">
+    <div id="fbody"></div>
+    <div id="fprog"><div id="fmsg"></div><div class="b"><i id="fbar"></i></div><button class="lnk" id="fcancel">Batal, buka sebagai halaman</button></div>
+  </div>
+  <div id="pcT"></div><div id="pcB"></div>
+  <div id="spin"></div>
+  <div id="pgnum"></div>
+  <div id="info"><div class="r1" id="iT"></div><div class="r2"><div class="l" id="iL"></div><div class="c" id="iC"></div><div class="r" id="iR"></div></div></div>
+  <div id="top" class="ui"><button class="ib" id="backBtn" title="Tutup"></button><div id="ttl"></div><button class="ib" id="revBtn" title="Bintang & ulasan"></button><div id="cnt"></div></div>
+  <div id="bottom" class="ui">
+    <input id="seek" type="range" min="1" max="1" value="1">
+    <div class="row">
+      <button class="ib" id="modeBtn"></button>
+      <button class="ib" id="fitBtn"></button>
+      <button class="ib" id="dirBtn"></button>
+      <button class="ib" id="flowBtn" title="Baca sebagai teks">Teks</button>
+      <button class="ib" id="pdfBtn" title="Simpan sebagai PDF">PDF</button>
+      <button class="ib" id="cutBtn" title="Potong & ekspor">Potong</button>
+      <button class="ib" id="delBtn" title="Hapus halaman"></button>
+      <button class="ib" id="quitBtn" title="Keluar"></button>
+    </div>
+  </div>
+  <div id="fbottom" class="ui">
+    <input id="fseek" type="range" min="1" max="1" value="1">
+    <div id="frow" class="gr"></div>
+  </div>
+  <div id="selbar"></div>
+  <div id="nbub"></div>
+  <div id="sheet"><div id="sbox"></div></div>
+  <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" multiple style="display:none">
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const latin1 = new TextDecoder('latin1');
+
+  // ================= Pengaturan & riwayat =================
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  try { if (localStorage.getItem('covv') !== '2') { Object.keys(localStorage).filter(k => k.indexOf('cov:') === 0).forEach(k => localStorage.removeItem(k)); localStorage.setItem('covv', '2'); } } catch {}
+
+  // ================= Cover: gambar dibuat sendiri (acak, tetap sama untuk buku yang sama) =================
+  const artCache = new Map();
+  const artSalt = () => store.get('artSalt', 0);
+  function genArt(seed, title) {
+    const key = seed + '#' + artSalt();
+    if (artCache.has(key)) return artCache.get(key);
+    let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0;
+    const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const W = 176, H = 250, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const h1 = rnd() * 360, h2 = (h1 + 35 + rnd() * 90) % 360;
+    const col = (hh, sat, lig, al) => 'hsla(' + Math.round(hh) + ',' + sat + '%,' + lig + '%,' + (al == null ? 1 : al) + ')';
+    const ang = rnd() * Math.PI * 2, cx = W / 2, cy = H / 2, r0 = Math.hypot(W, H) / 2;
+    const bg = g.createLinearGradient(cx - Math.cos(ang) * r0, cy - Math.sin(ang) * r0, cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+    bg.addColorStop(0, col(h1, 75, 58)); bg.addColorStop(1, col(h2, 70, 30));
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const style = Math.floor(rnd() * 4);
+    if (style === 0) {                                   // gelembung
+      for (let i = 0; i < 8; i++) {
+        const x = rnd() * W, y = rnd() * H, r = 18 + rnd() * 60, hh = rnd() < .5 ? h1 : h2;
+        const rg = g.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, col(hh + 20, 85, 75, .55)); rg.addColorStop(1, col(hh, 80, 60, 0));
+        g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      }
+    } else if (style === 1) {                            // gelombang
+      for (let k = 0; k < 5; k++) {
+        const base = H * (.25 + k * .17), amp = 8 + rnd() * 18, fr = .02 + rnd() * .03, ph = rnd() * 6.28;
+        g.beginPath(); g.moveTo(0, H);
+        for (let x = 0; x <= W; x += 4) g.lineTo(x, base + Math.sin(x * fr + ph) * amp);
+        g.lineTo(W, H); g.closePath(); g.fillStyle = col(k % 2 ? h1 : h2, 70, 20 + k * 9, .38); g.fill();
+      }
+    } else if (style === 2) {                            // pita diagonal
+      g.save(); g.translate(cx, cy); g.rotate(rnd() * 1.2 - .6);
+      for (let i = -5; i < 6; i++) { g.fillStyle = col(i % 2 ? h1 : h2, 75, 45 + (i % 3) * 8, .22); g.fillRect(-W, i * 34 - 12, W * 2, 14 + rnd() * 18); }
+      g.restore();
+    } else {                                             // cincin
+      for (let i = 0; i < 6; i++) {
+        const x = rnd() * W, y = rnd() * H, r = 20 + rnd() * 70;
+        g.lineWidth = 3 + rnd() * 9; g.strokeStyle = col(rnd() < .5 ? h1 : h2, 85, 75, .35);
+        g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+      }
+    }
+    const vg = g.createLinearGradient(0, H * .5, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    const ch = (String(title || '').trim().match(/[A-Za-z0-9\u00C0-\u024F]/) || ['★'])[0].toUpperCase();
+    g.fillStyle = 'rgba(255,255,255,.88)'; g.font = '800 92px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 12; g.fillText(ch, cx, H * .46);
+    const url = c.toDataURL('image/jpeg', 0.82); artCache.set(key, url); return url;
+  }
+  const DEF_BAR = ['fMinus', 'fPlus', 'falign', 'fTheme', 'fFont', 'fPages', 'fPdf'];
+  const DEF_INFO = { on: true, bat: true, clk: true, ch: true, pg: true, pct: false, left: true };
+  const cfg = Object.assign({ mode: 'page', fit: 'contain', rtl: false, flow: true, fsize: 20, ftheme: 'paper', ffont: 'serif', falign: 'left', fbar: DEF_BAR.slice(), fbar2: false, info: Object.assign({}, DEF_INFO), cpm: 1400, tapnav: true, hlStyle: 0, hlColor: 0, hlPal: ['#f9d55b', '#7ed48a', '#6fb5f0', '#f48fb1', '#ffb066'], hlAlpha: 50, fpaged: true }, store.get('cfg', {}));
+  cfg.info = Object.assign({}, DEF_INFO, cfg.info);
+  const saveCfg = () => store.set('cfg', cfg);
+
+  // ================= Parser MIME (biner-aman) =================
+  const enc = s => Uint8Array.from(s, c => c.charCodeAt(0));
+  function indexOfSeq(buf, seq, from) {
+    const f = seq[0], n = seq.length, end = buf.length - n;
+    for (let i = buf.indexOf(f, from); i >= 0 && i <= end; i = buf.indexOf(f, i + 1)) {
+      let j = 1; while (j < n && buf[i + j] === seq[j]) j++;
+      if (j === n) return i;
+    }
+    return -1;
+  }
+  function splitHeadBody(buf) {
+    let i = indexOfSeq(buf, enc('\r\n\r\n'), 0), n = 4;
+    const j = indexOfSeq(buf, enc('\n\n'), 0);
+    if (i < 0 || (j >= 0 && j < i)) { i = j; n = 2; }
+    if (i < 0) return { head: latin1.decode(buf.subarray(0, 4000)), body: new Uint8Array(0) };
+    return { head: latin1.decode(buf.subarray(0, i)), body: buf.subarray(i + n) };
+  }
+  function parseHeaders(text) {
+    const h = {};
+    text.replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/).forEach(line => {
+      const k = line.indexOf(':');
+      if (k > 0) h[line.slice(0, k).trim().toLowerCase()] = line.slice(k + 1).trim();
+    });
+    return h;
+  }
+  function param(value, name) {
+    const m = new RegExp(name + '\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))', 'i').exec(value || '');
+    return m ? (m[1] ?? m[2]) : null;
+  }
+  function decodeBody(body, cte) {
+    cte = (cte || '').toLowerCase();
+    if (cte === 'base64') {
+      const bin = atob(latin1.decode(body).replace(/[^A-Za-z0-9+/=]/g, '')), out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    if (cte === 'quoted-printable') {
+      const s = latin1.decode(body).replace(/=\r?\n/g, ''), out = [];
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(s.substr(i + 1, 2))) { out.push(parseInt(s.substr(i + 1, 2), 16)); i += 2; }
+        else out.push(s.charCodeAt(i) & 255);
+      }
+      return Uint8Array.from(out);
+    }
+    return body;
+  }
+  function parseEntity(buf, parts, depth = 0) {
+    const { head, body } = splitHeadBody(buf);
+    const headers = parseHeaders(head);
+    const ctype = headers['content-type'] || 'text/plain';
+    const boundary = /multipart\//i.test(ctype) ? param(ctype, 'boundary') : null;
+    if (boundary && depth < 5) {
+      const delim = enc('--' + boundary);
+      let pos = indexOfSeq(body, delim, 0);
+      while (pos >= 0) {
+        let start = pos + delim.length;
+        if (body[start] === 45 && body[start + 1] === 45) break;
+        if (body[start] === 13) start++;
+        if (body[start] === 10) start++;
+        const next = indexOfSeq(body, delim, start);
+        if (next < 0) break;
+        let end = next;
+        if (body[end - 1] === 10) end--;
+        if (body[end - 1] === 13) end--;
+        parseEntity(body.subarray(start, end), parts, depth + 1);
+        pos = next;
+      }
+    } else {
+      parts.push({
+        type: ctype.split(';')[0].trim().toLowerCase(),
+        charset: param(ctype, 'charset'),
+        location: headers['content-location'] || '',
+        cid: (headers['content-id'] || '').replace(/^<|>$/g, ''),
+        data: decodeBody(body, headers['content-transfer-encoding'])
+      });
+    }
+  }
+  function decodeText(p) {
+    try { return new TextDecoder(p.charset || 'utf-8').decode(p.data); } catch { return new TextDecoder().decode(p.data); }
+  }
+
+  // ================= Ekstrak halaman komik dari MHTML =================
+  const MIN_PAGE_BYTES = 30 * 1024;
+  function pagesFromMhtml(buf, fileName) {
+    const parts = [];
+    parseEntity(buf, parts);
+    const main = parts.find(p => p.type === 'text/html');
+    const imgs = parts.filter(p => p.type.startsWith('image/'));
+    const byUrl = new Map(), byCid = new Map();
+    parts.forEach(p => { if (p.location) byUrl.set(p.location, p); if (p.cid) byCid.set(p.cid, p); });
+    const base = (main && main.location) || 'http://localhost/';
+    const find = ref => {
+      ref = (ref || '').trim();
+      if (!ref) return null;
+      if (/^cid:/i.test(ref)) return byCid.get(ref.slice(4));
+      if (byUrl.has(ref)) return byUrl.get(ref);
+      try { const a = new URL(ref, base).href; return byUrl.get(a) || byUrl.get(a.split('#')[0]); } catch { return null; }
+    };
+    let title = fileName, list = [];
+    if (main) {
+      const doc = new DOMParser().parseFromString(decodeText(main), 'text/html');
+      title = (doc.title || fileName).replace(/\s*[-–|]\s*[^-–|]*$/, '').trim() || doc.title || fileName;
+      // 1) wadah yang paling banyak berisi gambar halaman (urutan dokumen)
+      const groups = new Map();
+      doc.querySelectorAll('img').forEach(im => {
+        const p = find(im.getAttribute('src') || im.getAttribute('data-src') || im.getAttribute('data-lazy-src'));
+        if (!p || !p.type.startsWith('image/') || p.data.length < MIN_PAGE_BYTES) return;
+        const key = im.parentElement;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(p);
+      });
+      let best = [];
+      groups.forEach(g => { if (g.length > best.length) best = g; });
+      // jika dipecah ke beberapa pembungkus, cari leluhur bersama yang punya paling banyak
+      if (best.length < 3) {
+        const all = [];
+        groups.forEach(g => all.push(...g));
+        if (all.length > best.length) best = all;
+      }
+      list = best;
+    }
+    if (!list.length) list = imgs.filter(p => p.data.length >= MIN_PAGE_BYTES);
+    const seen = new Set();
+    list = list.filter(p => !seen.has(p) && seen.add(p));
+    // Buang gambar "nyasar" (banner/iklan): halaman komik biasanya satu folder dan satu pola nama.
+    const dirOf = p => { try { const u = new URL(p.location); return u.origin + u.pathname.replace(/[^/]*$/, ''); } catch { return ''; } };
+    const stemOf = p => { try { return new URL(p.location).pathname.split('/').pop().replace(/\d+(\.\w+)$/, '#$1'); } catch { return ''; } };
+    if (list.length >= 5) {
+      const count = (fn) => { const m = new Map(); list.forEach(p => m.set(fn(p), (m.get(fn(p)) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0]; };
+      const [d, dn] = count(dirOf);
+      if (d && dn >= list.length * 0.6) list = list.filter(p => dirOf(p) === d);
+      const [s, sn] = count(stemOf);
+      if (s && sn >= list.length * 0.6) list = list.filter(p => stemOf(p) === s);
+    }
+    return { title, pages: list.map((p, i) => ({ name: p.location || ('halaman-' + (i + 1)), type: p.type, bytes: p.data })) };
+  }
+
+  // ================= ZIP / CBZ =================
+  const IMG_EXT = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+  const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
+  const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  function pagesFromZip(buf, fileName) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('File ZIP/CBZ tidak valid.');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const entries = [];
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl));
+      if (IMG_EXT.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name)) entries.push({ name, method, csize, off });
+      p += 46 + nl + el + cl;
+    }
+    if (!entries.length) throw new Error('Tidak ada gambar di dalam file ini.');
+    entries.sort((a, b) => natural(a.name, b.name));
+    const pages = entries.map(e => ({
+      name: e.name,
+      type: MIME[e.name.split('.').pop().toLowerCase()] || 'image/jpeg',
+      load: async () => {
+        const nl = dv.getUint16(e.off + 26, true), el = dv.getUint16(e.off + 28, true);
+        const raw = buf.subarray(e.off + 30 + nl + el, e.off + 30 + nl + el + e.csize);
+        if (e.method === 0) return raw;
+        if (e.method !== 8) throw new Error('Metode kompresi ZIP tidak didukung.');
+        const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+    }));
+    return { title: fileName.replace(/\.[^.]+$/, ''), pages };
+  }
+
+  // ================= PDF: pengolah teks (dialirkan ulang seperti EPUB) =================
+  // <reflow>
+  const pctl = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(q * (sorted.length - 1))))];
+  const medianOf = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+
+  // Item teks pdf.js -> baris. `conv` mengubah koordinat PDF ke koordinat layar (y ke bawah).
+  function linesFromItems(items, conv) {
+    const lines = []; let cur = null;
+    for (const it of items) {
+      if (typeof it.str !== 'string' || !it.transform) continue;
+      const s = it.str.replace(/\u00ad/g, '');
+      if (!s) continue;
+      const tr = it.transform, fs = Math.hypot(tr[0], tr[1]) || it.height || 10;
+      const [x, y] = conv(tr[4], tr[5]);
+      const w = it.width || s.length * fs * 0.5;
+      if (cur && Math.abs(y - cur.y) <= 0.45 * Math.max(fs, cur.fs) && x > cur.x1 - 2 * fs) {
+        if (!/\s$/.test(cur.t) && !/^\s/.test(s) && x - cur.x1 > 0.12 * fs) cur.t += ' ';
+        cur.t += s; cur.x1 = Math.max(cur.x1, x + w);
+        if (s.length > cur.maxLen) { cur.fs = fs; cur.maxLen = s.length; }
+      } else {
+        cur = { t: s, x0: x, x1: x + w, y, fs, maxLen: s.length };
+        lines.push(cur);
+      }
+    }
+    lines.forEach(l => { l.t = l.t.normalize('NFKC').replace(/\s+/g, ' ').trim(); });
+    return lines.filter(l => l.t);
+  }
+
+  // Buang header/footer/nomor halaman, hitung ukuran huruf badan & margin tiap halaman.
+  function cleanPages(pages) {
+    const n = pages.length, freq = new Map();
+    const key = l => l.t.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ');
+    for (const p of pages) {
+      const seen = new Set();
+      for (const l of p.lines) { l.band = l.y < p.H * 0.075 ? 1 : (l.y > p.H * 0.925 ? 2 : 0); if (l.band) seen.add(key(l)); }
+      seen.forEach(k => freq.set(k, (freq.get(k) || 0) + 1));
+    }
+    const lim = Math.max(3, Math.round(n * 0.25));
+    for (const p of pages) p.lines = p.lines.filter(l => {
+      if (!l.band) return true;
+      const k = key(l);
+      if (/^[#\s\-–—.|•·]*$/.test(k)) return false;                   // nomor halaman
+      if (l.t.length <= 6 && /^[ivxlcdm]+$/i.test(l.t)) return false;   // nomor romawi
+      return !(freq.get(k) >= lim && l.t.length < 90);                 // judul berulang
+    });
+    const hist = new Map();
+    for (const p of pages) for (const l of p.lines) { const k = Math.round(l.fs * 2) / 2; hist.set(k, (hist.get(k) || 0) + l.t.length); }
+    let body = 10, best = -1; hist.forEach((v, k) => { if (v > best) { best = v; body = k; } });
+    let last = null;
+    for (const p of pages) {
+      const bl = p.lines.filter(l => Math.abs(l.fs - body) < body * 0.15 && l.t.length > 25);
+      if (bl.length >= 4) {
+        p.left = pctl(bl.map(l => l.x0).sort((a, b) => a - b), 0.2);
+        p.right = pctl(bl.map(l => l.x1).sort((a, b) => a - b), 0.9);
+        p.just = bl.filter(l => l.x1 >= p.right - 1.2 * body).length / bl.length >= 0.5;
+        const d = []; for (let i = 1; i < p.lines.length; i++) { const dy = p.lines[i].y - p.lines[i - 1].y; if (dy > 0.9 * body && dy < 2.2 * body) d.push(dy); }
+        p.lineH = medianOf(d) || 1.3 * body;
+        last = { left: p.left, right: p.right, just: p.just, lineH: p.lineH };
+      } else if (last) Object.assign(p, last);
+      else {
+        p.left = p.lines.length ? Math.min(...p.lines.map(l => l.x0)) : 0;
+        p.right = p.lines.length ? Math.max(...p.lines.map(l => l.x1)) : 0;
+        p.just = false; p.lineH = 1.3 * body;
+      }
+      for (const l of p.lines) l.short = p.just && l.x1 < p.right - 3 * body;
+    }
+    return body;
+  }
+
+  // Susun baris-baris (lintas halaman) menjadi paragraf.
+  function buildParas(pages, body) {
+    const out = []; let cur = null, prev = null, prevPage = null;
+    for (const p of pages) {
+      for (const l of p.lines) {
+        const head = l.fs > body * 1.22 && l.t.length < 120;
+        const same = p === prevPage;
+        let np = !cur || head !== !!cur.h, gap = false;
+        if (!np) {
+          if (head) np = !same || (l.y - prev.y) > l.fs * 2.2;
+          else {
+            const ind = l.x0 - p.left;
+            gap = same && (l.y - prev.y) > 1.75 * p.lineH;
+            np = (ind > 0.9 * body && ind < 8 * body) || gap || prev.short;
+          }
+        }
+        if (np) {
+          cur = { t: l.t, p: p.i, h: head ? 1 : 0, g: (!head && gap) ? 1 : 0 };
+          out.push(cur);
+        } else {
+          const a = cur.t, b = l.t;
+          if (!head && /\p{L}-$/u.test(a) && /^\p{Ll}/u.test(b)) {
+            const w1 = (a.match(/(\p{L}+)-$/u) || [])[1] || '', w2 = (b.match(/^\p{L}+/u) || [''])[0];
+            // "anak-" + "anak" = kata ulang, tanda hubung dipertahankan; selain itu kata terpotong, disambung
+            cur.t = w1 && w1.toLowerCase() === w2.toLowerCase() ? a + b : a.slice(0, -1) + b;
+          } else cur.t = a + ' ' + b;
+        }
+        prev = l; prevPage = p;
+      }
+    }
+    return out.filter(q => q.t.trim());
+  }
+  function flowFromPages(pages) { const body = cleanPages(pages); return buildParas(pages, body); }
+  // </reflow>
+
+  // ================= PDF: penulis PDF sederhana (halaman = gambar) =================
+  // <pdfwriter>
+  function jpegInfo(b) {
+    if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m === 0xff) { i++; continue; }
+      if ((m >= 0xd0 && m <= 0xd9) || m === 0x01) { i += 2; continue; }
+      if (m === 0xc0 || m === 0xc1 || m === 0xc2) return { bits: b[i + 4], h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8], comp: b[i + 9] };
+      i += 2 + ((b[i + 2] << 8) | b[i + 3]);
+    }
+    return null;
+  }
+  function buildPdf(imgs) {
+    const te = new TextEncoder(), parts = [], off = []; let len = 0;
+    const put = x => { const u = typeof x === 'string' ? te.encode(x) : x; parts.push(u); len += u.length; };
+    const begin = id => { off[id] = len; put(id + ' 0 obj\n'); };
+    const n = imgs.length, total = 3 + 3 * n;
+    put('%PDF-1.4\n'); put(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+    begin(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    begin(2); put('<< /Type /Pages /Count ' + n + ' /Kids [' + imgs.map((_, k) => (3 + 3 * k) + ' 0 R').join(' ') + '] >>\nendobj\n');
+    imgs.forEach((im, k) => {
+      const pw = +(im.w * 0.75).toFixed(2), ph = +(im.h * 0.75).toFixed(2);
+      const P = 3 + 3 * k, C = P + 1, I = P + 2;
+      begin(P); put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + I + ' 0 R >> >> /Contents ' + C + ' 0 R >>\nendobj\n');
+      const cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      begin(C); put('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+      begin(I); put('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace ' + (im.comp === 1 ? '/DeviceGray' : '/DeviceRGB') + ' /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+      put(im.bytes); put('\nendstream\nendobj\n');
+    });
+    const xr = len;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let id = 1; id < total; id++) x += String(off[id]).padStart(10, '0') + ' 00000 n \n';
+    put(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  // </pdfwriter>
+
+  // ---- cache teks hasil reflow (IndexedDB) supaya buka ulang instan ----
+  const CACHE_V = 1;
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('komik', 1); r.onupgradeneeded = () => r.result.createObjectStore('flow'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function idbGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('flow').objectStore('flow').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
+  async function idbSet(k, v) { try { const db = await idb(); db.transaction('flow', 'readwrite').objectStore('flow').put(v, k); } catch {} }
+  async function idbDel(k) { try { const db = await idb(); db.transaction('flow', 'readwrite').objectStore('flow').delete(k); } catch {} }
+
+  // ---- pdf.js (dimuat dari aset APK, tanpa internet) ----
+  let pdfjsLib = null;
+  async function loadPdfjs() {
+    if (pdfjsLib) return pdfjsLib;
+    try {
+      const m = await import('/pdfjs/pdf.min.mjs');
+      m.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+      pdfjsLib = m; return m;
+    } catch (e) { throw new Error('Mesin PDF (pdf.js) tidak ada di APK ini.'); }
+  }
+  async function pagesFromPdf(buf, fileName) {
+    const lib = await loadPdfjs();
+    let pdf;
+    try {
+      pdf = await lib.getDocument({
+        data: buf, isEvalSupported: false,
+        cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/',
+        wasmUrl: '/pdfjs/wasm/', iccUrl: '/pdfjs/iccs/'
+      }).promise;
+    } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'PDF ini dikunci kata sandi (belum didukung).' : 'PDF tidak bisa dibaca.'); }
+    const pages = [];
+    for (let i = 0; i < pdf.numPages; i++) pages.push({ name: 'halaman-' + (i + 1), type: 'image/jpeg', load: () => renderPdfPage(pdf, i) });
+    return { title: fileName.replace(/\.[^.]+$/, ''), pages, pdf };
+  }
+  async function renderPdfPage(pdf, i) {
+    const page = await pdf.getPage(i + 1);
+    const w1 = page.getViewport({ scale: 1 }).width;
+    const vp = page.getViewport({ scale: Math.max(1, Math.min(3, 1600 / w1)) });
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    page.cleanup();
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+    c.width = c.height = 0;
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  // ================= Buka file =================
+  const sniff = buf => {
+    if (buf[0] === 0x50 && buf[1] === 0x4b) return 'zip';
+    if (buf[0] === 0xff && buf[1] === 0xd8) return 'img';
+    if (buf[0] === 0x89 && buf[1] === 0x50) return 'img';
+    if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46) return 'img';
+    if (buf[0] === 0x47 && buf[1] === 0x49) return 'img';
+    if (buf[0] === 0x52 && buf[1] === 0x61 && buf[2] === 0x72) return 'rar';
+    if (latin1.decode(buf.subarray(0, 1024)).includes('%PDF-')) return 'pdf';
+    return /^(From|MIME-Version|Content-Type|Subject|Date|Received)\s*:/i.test(latin1.decode(buf.subarray(0, 200))) ? 'mime' : 'unknown';
+  };
+  const imgType = buf => buf[0] === 0xff ? 'image/jpeg' : buf[0] === 0x89 ? 'image/png' : buf[0] === 0x47 ? 'image/gif' : 'image/webp';
+
+
+  // ---- EPUB: baca sebagai teks ----
+  function zipAll(buf) {
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('File EPUB tidak valid.');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const map = new Map();
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl));
+      map.set(name, async () => {
+        const n2 = dv.getUint16(off + 26, true), e2 = dv.getUint16(off + 28, true);
+        const raw = buf.subarray(off + 30 + n2 + e2, off + 30 + n2 + e2 + csize);
+        if (method === 0) return raw;
+        if (method !== 8) throw new Error('Metode kompresi ZIP tidak didukung.');
+        const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      });
+      p += 46 + nl + el + cl;
+    }
+    return map;
+  }
+  const isEpub = (name, buf) => /\.epub$/i.test(name) || latin1.decode(buf.subarray(30, 90)).includes('application/epub+zip');
+  async function epubFromZip(buf, fileName) {
+    const z = zipAll(buf), dec = new TextDecoder();
+    const rd = async n => { const f = z.get(n); if (!f) throw new Error('Bagian EPUB hilang: ' + n); return dec.decode(await f()); };
+    const parse = (t, ty) => new DOMParser().parseFromString(t, ty);
+    let opfPath = null;
+    try { opfPath = parse(await rd('META-INF/container.xml'), 'application/xml').querySelector('rootfile').getAttribute('full-path'); }
+    catch { opfPath = [...z.keys()].find(k => /\.opf$/i.test(k)); }
+    if (!opfPath) throw new Error('EPUB tidak valid (OPF tidak ditemukan).');
+    const opf = parse(await rd(opfPath), 'application/xml');
+    const dir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+    const man = new Map();
+    opf.querySelectorAll('manifest > item').forEach(it => man.set(it.getAttribute('id'), it.getAttribute('href')));
+    const spine = [...opf.querySelectorAll('spine > itemref')].map(r => man.get(r.getAttribute('idref'))).filter(Boolean);
+    const tEl = opf.getElementsByTagNameNS('*', 'title')[0];
+    const title = (tEl && tEl.textContent.trim()) || fileName.replace(/\.[^.]+$/, '');
+    const HEAD = /^h[1-6]$/, SKIP = /^(script|style|head|title|nav)$/, XL = 'http://www.w3.org/1999/xlink';
+    const LEAF = new Set(['p', 'li', 'dt', 'dd', 'pre', 'td', 'th', 'figcaption', 'caption']);
+    const BLOCK = new Set(['div', 'section', 'article', 'aside', 'blockquote', 'ul', 'ol', 'dl', 'table', 'tbody', 'thead', 'tr', 'figure', 'header', 'footer', 'main', 'body', 'center']);
+    const txt = n => n.textContent.replace(/­/g, '').replace(/\s+/g, ' ').trim();
+    const walk = (el, out) => {
+      let buf2 = '';
+      const flush = () => { const t = buf2.replace(/­/g, '').replace(/\s+/g, ' ').trim(); if (t) out.push({ t }); buf2 = ''; };
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3) buf2 += n.nodeValue;
+        else if (n.nodeType === 1) {
+          const tag = n.localName.toLowerCase();
+          if (SKIP.test(tag)) continue;
+          if (tag === 'br') { buf2 += ' '; continue; }
+          if (tag === 'img') { flush(); const sr = n.getAttribute('src'); if (sr) out.push({ img: sr }); continue; }
+          if (tag === 'svg') { flush(); n.querySelectorAll('image').forEach(im => { const sr = im.getAttribute('href') || im.getAttributeNS(XL, 'href'); if (sr) out.push({ img: sr }); }); continue; }
+          if (tag === 'image') { flush(); const sr = n.getAttribute('href') || n.getAttributeNS(XL, 'href'); if (sr) out.push({ img: sr }); continue; }
+          if (HEAD.test(tag)) { flush(); const t = txt(n); if (t) out.push({ t, h: 1 }); }
+          else if (LEAF.has(tag)) { flush(); const t = txt(n); if (t) out.push({ t }); }
+          else if (BLOCK.has(tag)) { flush(); walk(n, out); }
+          else buf2 += n.textContent;
+        }
+      }
+      flush();
+    };
+    const paras = [];
+    for (const href of spine) {
+      let path;
+      try { path = decodeURIComponent(new URL('http://x/' + dir + href.split('#')[0]).pathname.slice(1)); } catch { path = dir + href; }
+      if (!z.has(path)) continue;
+      let t; try { t = await rd(path); } catch { continue; }
+      let doc = parse(t, 'application/xhtml+xml');
+      if (doc.querySelector('parsererror')) doc = parse(t, 'text/html');
+      const body = doc.getElementsByTagName('body')[0] || doc.documentElement;
+      const part = []; walk(body, part);
+      part.forEach(q => { if (q.img) { try { q.img = decodeURIComponent(new URL(q.img.split('#')[0], 'http://x/' + path).pathname.slice(1)); } catch {} } });
+      if (part.length && !part[0].h && !part[0].img) part[0].g = 1;
+      part.forEach(q => paras.push(q));
+    }
+    // gambar: muat sekali, jadikan blob URL, catat ukurannya supaya tata letak halaman stabil
+    const imgs = new Map(), urls = [], MT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', avif: 'image/avif' };
+    for (const q of paras) {
+      if (!q.img || imgs.has(q.img)) continue;
+      let info = null;
+      try {
+        const f = z.get(q.img);
+        if (f) {
+          const ext = q.img.split('.').pop().toLowerCase();
+          const url = URL.createObjectURL(new Blob([await f()], { type: MT[ext] || 'image/jpeg' }));
+          urls.push(url); info = { url, w: 0, h: 0 };
+          try { const im = new Image(); im.src = url; await im.decode(); info.w = im.naturalWidth; info.h = im.naturalHeight; } catch {}
+        }
+      } catch {}
+      imgs.set(q.img, info);
+    }
+    for (let i = paras.length - 1; i >= 0; i--) {
+      const q = paras[i]; if (!q.img) continue;
+      const info = imgs.get(q.img);
+      if (!info || (info.w && info.w < 24 && info.h < 24)) paras.splice(i, 1);
+      else { q.src = info.url; q.w = info.w; q.ih = info.h; q.t = ''; }
+    }
+    if (!paras.some(q => q.t)) throw new Error('EPUB ini tidak berisi teks.');
+    let cum = 0;
+    paras.forEach(q => { q.p = Math.floor(cum / 1800); q.h = q.h ? 1 : 0; q.g = q.g ? 1 : 0; cum += q.src ? 900 : q.t.length; delete q.img; });
+    const n = paras[paras.length - 1].p + 1;
+    const pages = Array.from({ length: n }, (_, i) => ({ name: 'halaman-' + (i + 1), type: 'image/jpeg', load: async () => { throw new Error('EPUB'); } }));
+    return { title, pages, epub: { paras, urls } };
+  }
+
+  // ================= Artikel: HTML / TXT / Markdown / MHTML artikel -> mode teks =================
+  // Hasilnya memakai bentuk yang sama dengan EPUB ({paras, urls}), jadi seluruh fitur baca teks
+  // (font, tema, stabilo, catatan, progres) langsung berlaku untuk artikel.
+  const A_SKIP = /^(script|style|head|title|nav|noscript|template|iframe|form|button|select|input|textarea|aside|footer|svg|canvas|audio|video|object|embed|dialog|menu)$/;
+  const A_HEAD = /^h[1-6]$/;
+  const A_LEAF = new Set(['p', 'dt', 'dd', 'pre', 'td', 'th', 'figcaption', 'caption', 'summary']);
+  const A_BLOCK = new Set(['div', 'section', 'article', 'blockquote', 'ul', 'ol', 'dl', 'table', 'tbody', 'thead', 'tfoot', 'tr', 'figure', 'header', 'main', 'body', 'center', 'details', 'address', 'hgroup', 'fieldset']);
+  const A_HAS_BLOCK = 'img, p, h1, h2, h3, h4, h5, h6, div, ul, ol, blockquote, pre, figure, table, section, article';
+  const A_JUNK = '.comments, #comments, .comment-list, #respond, .sidebar, #sidebar, .widget, .share, .sharing, .share-buttons, .social, .social-share, .related, .related-posts, .advert, .ads, .ad, .newsletter, .cookie-banner, .breadcrumb, .breadcrumbs, .skip-link, [hidden]';
+  const aClean = s => s.replace(/­/g, '').replace(/\s+/g, ' ').trim();
+
+  function decodeAuto(b) {
+    if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return new TextDecoder('utf-8').decode(b.subarray(3));
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b.subarray(2));
+    if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b.subarray(2));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch {}
+    const m = /charset\s*=\s*["']?([\w-]+)/i.exec(latin1.decode(b.subarray(0, 3000)));
+    try { return new TextDecoder(m ? m[1] : 'windows-1252').decode(b); } catch { return new TextDecoder('windows-1252').decode(b); }
+  }
+
+  function walkArticle(el, out) {
+    let acc = '';
+    const flush = () => { const t = aClean(acc); if (t) out.push({ t }); acc = ''; };
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { acc += n.nodeValue; continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.localName.toLowerCase();
+      if (A_SKIP.test(tag)) continue;
+      if (tag === 'br') { acc += ' '; continue; }
+      if (tag === 'img') {
+        flush();
+        let sr = n.getAttribute('data-src') || n.getAttribute('data-lazy-src') || n.getAttribute('data-original') || '';
+        const cur = n.getAttribute('src') || '';
+        if (!sr || (cur && !/^data:image\/(gif|svg)/i.test(cur) && !/placeholder|blank|spacer|pixel/i.test(cur))) sr = cur || sr;
+        if (sr) out.push({ img: sr });
+        continue;
+      }
+      if (tag === 'hr') { flush(); continue; }
+      if (A_HEAD.test(tag)) { flush(); const t = aClean(n.textContent); if (t) out.push({ t, h: 1 }); }
+      else if (tag === 'li') {
+        flush();
+        const t = aClean(n.textContent);
+        if (t) { const par = n.parentElement, ord = par && par.localName.toLowerCase() === 'ol'; out.push({ t: (ord ? (Array.prototype.indexOf.call(par.children, n) + 1) + '. ' : '• ') + t }); }
+      }
+      else if (A_LEAF.has(tag)) {
+        flush();
+        if (tag === 'p' && n.querySelector('img')) walkArticle(n, out);   // paragraf berisi gambar
+        else { const t = aClean(n.textContent); if (t) out.push({ t }); }
+      }
+      else if (A_BLOCK.has(tag) || n.querySelector(A_HAS_BLOCK)) { flush(); walkArticle(n, out); }
+      else acc += n.textContent;
+    }
+    flush();
+  }
+
+  function pickMain(doc) {
+    const body = doc.body || doc.documentElement;
+    const score = e => { let s = 0; e.querySelectorAll('p').forEach(p => { s += p.textContent.trim().length; }); return s; };
+    const total = score(body);
+    let best = null, bs = 0;
+    doc.querySelectorAll('article, [role="main"], main, [itemprop="articleBody"], .post-content, .entry-content, .article-body, .article-content, .post-body, .story-body, #content, .content').forEach(e => {
+      const s = score(e);
+      if (s > bs) { bs = s; best = e; }
+    });
+    return best && bs >= 300 && bs >= total * 0.6 ? best : body;
+  }
+
+  // Muat gambar artikel sekali, jadikan blob URL, dan buang ikon/piksel pelacak kecil.
+  async function finishArticle(paras, title, resolve) {
+    const urls = [], seen = new Map();
+    const MIN = 50;
+    for (const q of paras) {
+      if (!q.img || seen.has(q.img)) continue;
+      let info = null;
+      try {
+        const r = await resolve(q.img);
+        if (r && r.bytes && r.bytes.length) {
+          const url = URL.createObjectURL(new Blob([r.bytes], { type: r.type || 'image/jpeg' }));
+          urls.push(url); info = { url, w: 0, h: 0, n: r.bytes.length };
+          try { const im = new Image(); im.src = url; await im.decode(); info.w = im.naturalWidth; info.h = im.naturalHeight; } catch {}
+        }
+      } catch {}
+      seen.set(q.img, info);
+    }
+    for (let i = paras.length - 1; i >= 0; i--) {
+      const q = paras[i]; if (!q.img) continue;
+      const info = seen.get(q.img);
+      const tiny = info && (info.w ? (info.w < MIN || info.h < MIN) : info.n < 2000);
+      if (!info || tiny) paras.splice(i, 1);
+      else { q.src = info.url; q.w = info.w; q.ih = info.h; q.t = ''; }
+    }
+    // buang paragraf kembar berurutan (judul ganda, dll.)
+    for (let i = paras.length - 1; i > 0; i--) if (!paras[i].src && paras[i].t && !paras[i - 1].src && paras[i].t === paras[i - 1].t) paras.splice(i, 1);
+    if (!paras.some(q => q.t)) { urls.forEach(u => URL.revokeObjectURL(u)); throw new Error('Tidak ada teks artikel yang bisa dibaca di file ini.'); }
+    let cum = 0;
+    paras.forEach(q => { q.p = Math.floor(cum / 1800); q.h = q.h ? 1 : 0; q.g = 0; cum += q.src ? 900 : q.t.length; delete q.img; });
+    const n = paras[paras.length - 1].p + 1;
+    const pages = Array.from({ length: n }, (_, i) => ({ name: 'halaman-' + (i + 1), type: 'image/jpeg', load: async () => { throw new Error('EPUB'); } }));
+    return { title, pages, article: true, epub: { paras, urls } };
+  }
+
+  async function articleFromDoc(doc, fallbackTitle, resolve) {
+    doc.querySelectorAll(A_JUNK).forEach(e => e.remove());
+    const h1 = doc.querySelector('h1');
+    const og = doc.querySelector('meta[property="og:title"], meta[name="twitter:title"]');
+    let title = (h1 && aClean(h1.textContent)) || (og && aClean(og.getAttribute('content') || '')) ||
+      aClean(doc.title || '').replace(/\s+[|–—-]\s+[^|–—-]+$/, '') || fallbackTitle;
+    const main = pickMain(doc);
+    const paras = [];
+    walkArticle(main, paras);
+    if (h1 && !main.contains(h1) && aClean(h1.textContent)) paras.unshift({ t: aClean(h1.textContent), h: 1 });
+    const hasTitle = paras.slice(0, 3).some(q => q.h && q.t === title);
+    if (!hasTitle && title) paras.unshift({ t: title, h: 1 });
+    return finishArticle(paras, title, resolve);
+  }
+
+  function dataUri(ref) {
+    const m = /^data:(image\/[\w.+-]+)?(;base64)?,(.*)$/is.exec(ref || '');
+    if (!m) return null;
+    try {
+      if (m[2]) { const bin = atob(m[3].replace(/\s/g, '')), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return { bytes: out, type: m[1] || 'image/jpeg' }; }
+      return { bytes: new TextEncoder().encode(decodeURIComponent(m[3])), type: m[1] || 'image/svg+xml' };
+    } catch { return null; }
+  }
+
+  async function articleFromMhtml(buf, fileName) {
+    const parts = [];
+    parseEntity(buf, parts);
+    const main = parts.find(p => p.type === 'text/html');
+    if (!main) return null;
+    const byUrl = new Map(), byCid = new Map();
+    parts.forEach(p => { if (p.location) byUrl.set(p.location, p); if (p.cid) byCid.set(p.cid, p); });
+    const base = main.location || 'http://localhost/';
+    const find = ref => {
+      ref = (ref || '').trim();
+      if (/^cid:/i.test(ref)) return byCid.get(ref.slice(4));
+      if (byUrl.has(ref)) return byUrl.get(ref);
+      try { const a = new URL(ref, base).href; return byUrl.get(a) || byUrl.get(a.split('#')[0]); } catch { return null; }
+    };
+    const doc = new DOMParser().parseFromString(decodeText(main), 'text/html');
+    return articleFromDoc(doc, fileName.replace(/\.[^.]+$/, ''), async ref => {
+      const d = dataUri(ref); if (d) return d;
+      const p = find(ref);
+      return p && p.type.startsWith('image/') ? { bytes: p.data, type: p.type } : null;
+    });
+  }
+
+  const mdInline = t => t
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
+    .replace(/<[^>]+>/g, '').replace(/`([^`]+)`/g, '$1').replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2')
+    .replace(/\*(?=\S)(.+?)(?<=\S)\*/g, '$1').replace(/(?<![\w])_(?=\S)(.+?)(?<=\S)_(?![\w])/g, '$1').replace(/~~(.+?)~~/g, '$1')
+    .replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, '$1');
+
+  function parasFromMarkdown(src) {
+    let s = src.replace(/\r\n?/g, '\n'), title = '';
+    const fm = /^---\n([\s\S]*?)\n---\n/.exec(s);
+    if (fm) { const t = /^title:\s*["']?(.+?)["']?\s*$/m.exec(fm[1]); if (t) title = t[1]; s = s.slice(fm[0].length); }
+    const out = [], lines = s.split('\n');
+    let para = [], fence = null;
+    const flush = () => { const t = aClean(mdInline(para.join(' '))); if (t) out.push({ t }); para = []; };
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const fm2 = /^\s*(```+|~~~+)/.exec(ln);
+      if (fence) { if (fm2 && fm2[1][0] === fence) fence = null; else if (ln.trim()) out.push({ t: ln.trim() }); continue; }
+      if (fm2) { flush(); fence = fm2[1][0]; continue; }
+      if (!ln.trim()) { flush(); continue; }
+      let m;
+      if ((m = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(ln))) { flush(); const t = aClean(mdInline(m[2])); if (t) out.push({ t, h: 1 }); continue; }
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(ln) && !para.length) continue;
+      if (para.length && /^\s*=+\s*$/.test(ln)) { const t = aClean(mdInline(para.join(' '))); para = []; if (t) out.push({ t, h: 1 }); continue; }
+      if (para.length && /^\s*-{2,}\s*$/.test(ln)) { const t = aClean(mdInline(para.join(' '))); para = []; if (t) out.push({ t, h: 1 }); continue; }
+      if ((m = /^\s*(?:[-*+]|(\d+)[.)])\s+(.*)$/.exec(ln))) { flush(); const t = aClean(mdInline(m[2].replace(/^\[[ xX]\]\s+/, ''))); if (t) out.push({ t: (m[1] ? m[1] + '. ' : '• ') + t }); continue; }
+      if (/^\s*\|/.test(ln)) { flush(); if (!/^\s*\|?[\s:|-]+\|?\s*$/.test(ln)) { const t = aClean(mdInline(ln.replace(/^\s*\||\|\s*$/g, '').split('|').map(c => c.trim()).filter(Boolean).join(' · '))); if (t) out.push({ t }); } continue; }
+      if (/^\s*>/.test(ln)) { para.push(ln.replace(/^\s*(>\s?)+/, '')); continue; }
+      para.push(ln.trim());
+    }
+    flush();
+    if (!title && out[0] && out[0].h) title = out[0].t;
+    return { paras: out, title };
+  }
+
+  const NO_END = /[.!?,;:)"'”’»…]$/;
+  const CHAPTER = /^(bab|chapter|bagian|part|prolog|epilog|prologue|epilogue)\b/i;
+  function parasFromText(src) {
+    const s = src.replace(/\r\n?/g, '\n').replace(/­/g, '').replace(/\f/g, '\n\n');
+    const blocks = s.split(/\n[ \t]*\n+/).map(b => b.replace(/^\n+|\s+$/g, '')).filter(b => b.trim());
+    const lonely = blocks.length <= 2 && s.split('\n').filter(l => l.trim()).length > 5;   // tanpa baris kosong: tiap baris = paragraf
+    const out = [], LISTY = /^\s*(?:[-*•–]|\d+[.)])\s+/;
+    let title = '', first = true;
+    const head = t => t.length <= 90 && !NO_END.test(t) && (first || CHAPTER.test(t) || (t === t.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(t)));
+    const add = (t, h) => { t = aClean(t); if (!t) return; if (h && !title) title = t; out.push(h ? { t, h: 1 } : { t }); first = false; };
+    for (const b of blocks) {
+      const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+      if (/^[=\-~*#_]{3,}$/.test(lines[0]) && lines.length === 1) continue;
+      if (lines.length === 2 && /^[=\-]{3,}$/.test(lines[1])) { add(lines[0], true); continue; }   // judul bergaris bawah
+      if (lonely || (lines.length > 1 && lines.every(l => LISTY.test(l)))) { lines.forEach(l => add(l, lines.length === 1 && head(l))); continue; }
+      if (lines.length === 1) { add(lines[0], head(lines[0])); continue; }
+      add(lines.join(' '), false);
+    }
+    return { paras: out, title };
+  }
+
+  async function articleFromText(buf, fileName, kind) {
+    const text = decodeAuto(buf), base = fileName.replace(/\.[^.]+$/, '');
+    if (kind === 'html') return articleFromDoc(new DOMParser().parseFromString(text, 'text/html'), base, async ref => dataUri(ref));
+    const r = kind === 'md' ? parasFromMarkdown(text) : parasFromText(text);
+    const title = r.title || base;
+    if (!r.paras.length) throw new Error('File ini kosong.');
+    if (!r.paras.slice(0, 2).some(q => q.h && q.t === title)) r.paras.unshift({ t: title, h: 1 });
+    return finishArticle(r.paras, title, async () => null);
+  }
+  const textKindOf = (name, first) => {
+    const ext = (name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+    if (/^(html?|xhtml)$/.test(ext)) return 'html';
+    if (/^(md|markdown)$/.test(ext)) return 'md';
+    if (/^(txt|text)$/.test(ext)) return 'txt';
+    if (first.length && first.indexOf(0) >= 0 && !((first[0] === 0xff && first[1] === 0xfe) || (first[0] === 0xfe && first[1] === 0xff))) return 'unknown';   // biner
+    return /^\s*(<!doctype\s+html|<html|<head|<body|<\?xml)/i.test(latin1.decode(first.subarray(0, 1200)).replace(/^\xef\xbb\xbf/, '')) ? 'html' : 'txt';
+  };
+
+  async function openFiles(files) {
+    $('err').textContent = ''; $('loading').textContent = 'Membuka…';
+    try {
+      files = [...files];
+      if (!files.length) return;
+      let result;
+      const first = new Uint8Array(await files[0].slice(0, 4000).arrayBuffer());
+      let kind = sniff(first);
+      // artikel (HTML/TXT/MD) tidak punya tanda khusus di awal file, jadi dikenali dari ekstensi/isi
+      const aExt = (files[0].name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+      if (kind === 'unknown' || (kind === 'mime' && /^(txt|text|md|markdown|html?|xhtml)$/.test(aExt))) {
+        const tk = textKindOf(files[0].name, first);
+        if (tk !== 'unknown') kind = tk;
+      }
+      if (files.length > 1 || kind === 'img') {
+        files.sort((a, b) => natural(a.name, b.name));
+        const pages = [];
+        for (const f of files) {
+          const b = new Uint8Array(await f.arrayBuffer());
+          if (sniff(b.subarray(0, 4000)) === 'img') pages.push({ name: f.name, type: imgType(b), bytes: b });
+        }
+        if (!pages.length) throw new Error('Tidak ada gambar yang valid.');
+        result = { title: files[0].name.replace(/\.[^.]+$/, '') + (files.length > 1 ? ' …' : ''), pages };
+        result.id = 'img:' + files[0].name + ':' + pages.length;
+      } else {
+        const buf = new Uint8Array(await files[0].arrayBuffer());
+        if (kind === 'zip') result = isEpub(files[0].name, buf) ? await epubFromZip(buf, files[0].name) : pagesFromZip(buf, files[0].name);
+        else if (kind === 'mime') {
+          result = pagesFromMhtml(buf, files[0].name);
+          if (result.pages.length < 3) {          // MHTML artikel (sedikit gambar, banyak teks) -> mode baca teks
+            let art = null;
+            try { art = await articleFromMhtml(buf, files[0].name); } catch {}
+            const tl = art ? art.epub.paras.reduce((a, q) => a + q.t.length, 0) : 0;
+            if (art && (result.pages.length ? tl >= 1500 : tl > 0)) result = art;
+            else if (art) art.epub.urls.forEach(u => URL.revokeObjectURL(u));
+          }
+        }
+        else if (kind === 'html' || kind === 'md' || kind === 'txt') result = await articleFromText(buf, files[0].name, kind);
+        else if (kind === 'pdf') result = await pagesFromPdf(buf, files[0].name);
+        else if (kind === 'rar') throw new Error('File .cbr (RAR) belum didukung. Ubah dulu menjadi .cbz/.zip.');
+        else throw new Error('Format file ini belum dikenali.');
+        if (!result.pages.length) throw new Error('Tidak menemukan halaman di file ini.');
+        result.id = (result.article ? 'art' : result.epub ? 'epub' : kind) + ':' + files[0].name + ':' + files[0].size;
+      }
+      $('loading').textContent = '';
+      startReader(result);
+    } catch (e) {
+      $('loading').textContent = '';
+      $('err').textContent = 'Gagal membuka: ' + e.message;
+    }
+  }
+  window.openShared = async name => {          // dipanggil oleh aplikasi Android
+    try {
+      $('loading').textContent = 'Membuka…';
+      const r = await fetch('/shared');
+      if (!r.ok) throw new Error('File tidak bisa dibaca.');
+      const blob = await r.blob();
+      await openFiles([new File([blob], name || 'komik')]);
+    } catch (e) { $('loading').textContent = ''; $('err').textContent = 'Gagal membuka: ' + e.message; }
+  };
+
+  // ================= Pembaca =================
+  const R = { id: '', title: '', pages: [], i: 0, urls: new Map(), loading: new Map(), W: 0, H: 0, s: 1, x: 0, y: 0, dw: 0, dh: 0, nw: 0, nh: 0, token: 0, pdf: null, flow: false, first: null };
+  const stage = $('stage'), pg = $('pg'), strip = $('strip'), reader = $('reader');
+  let toastTimer;
+  const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600); };
+  const bridge = v => { try { window.Android && Android.setReading(v); } catch {} };
+  const native = (fn, ...a) => { try { return window.Android && typeof Android[fn] === 'function' ? Android[fn](...a) : undefined; } catch { return undefined; } };
+  const forgetItem = id => { try { localStorage.removeItem('thumb:' + id); } catch {} idbDel(id); native('forget', id); };
+
+  async function getUrl(i) {
+    if (R.urls.has(i)) return R.urls.get(i);
+    if (R.loading.has(i)) return R.loading.get(i);
+    const pr = (async () => {
+      const p = R.pages[i];
+      const bytes = p.bytes || await p.load();
+      const url = URL.createObjectURL(new Blob([bytes], { type: p.type }));
+      R.urls.set(i, url);
+      return url;
+    })();
+    R.loading.set(i, pr);
+    try { return await pr; } finally { R.loading.delete(i); }
+  }
+  function evict(center) {
+    if (cfg.mode === 'web') return;
+    for (const [k, u] of R.urls) if (Math.abs(k - center) > 4) { URL.revokeObjectURL(u); R.urls.delete(k); }
+  }
+
+  function setMenu(on) { reader.classList.toggle('menu', on); }
+  const svg = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
+  const ICON = {
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    page: '<rect x="6" y="3" width="12" height="18" rx="2"/>',
+    web: '<rect x="7" y="2" width="10" height="9" rx="1.5"/><rect x="7" y="13" width="10" height="9" rx="1.5"/>',
+    fitScreen: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+    fitWidth: '<path d="M3 5v14M21 5v14M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3"/>',
+    right: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+    left: '<path d="M20 12H4M10 6l-6 6 6 6"/>',
+    power: '<path d="M12 3v9M6.4 6.6a8 8 0 1 0 11.2 0"/>'
+  };
+  Object.assign(ICON, {
+    smaller: '<path d="M4 19L9 5l5 14M6 14h6M17 8h4"/>',
+    bigger: '<path d="M4 19L9 5l5 14M6 14h6M19 5v6M16 8h6"/>',
+    alL: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
+    alJ: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+    alC: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+    alR: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
+    theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+    font: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+    text: '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
+    save: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    more: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    star: '<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/>',
+    tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    hs0: '<rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity=".3"/><path d="M8 15l4-6 4 6M9.5 13h5"/>',
+    hs1: '<path d="M8 15l4-9 4 9M9.5 11.5h5M5 20h14"/>',
+    hs2: '<path d="M8 18l4-12 4 12M4 12h16"/>',
+    hs3: '<path d="M8 14l4-9 4 9M9.5 10.5h5M4 19q2-2 4 0t4 0 4 0 4 0"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    note: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5"/>',
+    trans: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M12 5c0 3-3 7-7 9M13 20l4-9 4 9M14.5 17h5"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+  });
+  const setIcon = (id, icon, label) => { $(id).innerHTML = svg(icon); $(id).title = label; $(id).setAttribute('aria-label', label); };
+  function updateLabels() {
+    setIcon('modeBtn', cfg.mode === 'page' ? ICON.page : ICON.web, cfg.mode === 'page' ? 'Mode halaman' : 'Mode webtoon');
+    setIcon('fitBtn', cfg.fit === 'contain' ? ICON.fitScreen : ICON.fitWidth, cfg.fit === 'contain' ? 'Muat layar' : 'Muat lebar');
+    $('fitBtn').style.display = cfg.mode === 'page' ? '' : 'none';
+    setIcon('dirBtn', cfg.rtl ? ICON.left : ICON.right, cfg.rtl ? 'Arah manga' : 'Arah normal');
+    $('dirBtn').style.display = '';
+    $('seek').max = R.pages.length; $('seek').value = R.i + 1;
+    $('fseek').max = R.pages.length; $('fseek').value = R.i + 1;
+    setIcon('flowBtn', ICON.text, 'Baca sebagai teks'); setIcon('pdfBtn', ICON.save, 'Simpan sebagai PDF');
+    $('flowBtn').style.display = R.pdf ? '' : 'none';
+    $('pdfBtn').style.display = R.pdf ? 'none' : '';
+    setIcon('cutBtn', ICON.cut, 'Potong & ekspor (PDF / EPUB)'); $('cutBtn').style.display = R.pdf ? '' : 'none';
+    setIcon('delBtn', ICON.trash, 'Hapus halaman'); $('delBtn').style.display = canDelete() ? '' : 'none';
+    $('cnt').textContent = (R.i + 1) + ' / ' + R.pages.length;
+    $('pgnum').textContent = (R.i + 1) + '/' + R.pages.length;
+  }
+
+  // ---- layout mode halaman ----
+  function layout(keepZoom) {
+    R.W = stage.clientWidth; R.H = stage.clientHeight;
+    if (!R.nw) return;
+    const k = cfg.fit === 'width' ? R.W / R.nw : Math.min(R.W / R.nw, R.H / R.nh);
+    R.dw = R.nw * k; R.dh = R.nh * k;
+    if (!keepZoom) R.s = 1;
+    clampPos(); apply();
+  }
+  function clampPos() {
+    const w = R.dw * R.s, h = R.dh * R.s;
+    R.x = w <= R.W ? (R.W - w) / 2 : Math.min(0, Math.max(R.W - w, R.x));
+    R.y = h <= R.H ? (R.H - h) / 2 : Math.min(0, Math.max(R.H - h, R.y));
+  }
+  function apply() {
+    pg.style.width = R.dw * R.s + 'px'; pg.style.height = R.dh * R.s + 'px';
+    pg.style.left = R.x + 'px'; pg.style.top = R.y + 'px';
+  }
+
+  async function showPage(i, where) {      // where: 'top' | 'bottom'
+    i = Math.max(0, Math.min(R.pages.length - 1, i));
+    R.i = i; updateLabels(); saveProgress();
+    if (cfg.mode === 'web') { scrollToPage(i); return; }
+    const tk = ++R.token;
+    $('spin').style.display = 'block';
+    let url;
+    try { url = await getUrl(i); } catch (e) { $('spin').style.display = 'none'; toast('Halaman gagal dimuat'); return; }
+    if (tk !== R.token) return;
+    await new Promise(res => { pg.onload = pg.onerror = res; pg.src = url; });
+    if (tk !== R.token) return;
+    $('spin').style.display = 'none';
+    pg.style.display = 'block';
+    R.nw = pg.naturalWidth || 1; R.nh = pg.naturalHeight || 1;
+    layout(false);
+    if (where === 'bottom' && R.dh > R.H) R.y = R.H - R.dh;
+    else if (R.dh > R.H) R.y = 0;
+    clampPos(); apply();
+    evict(i);
+    for (const j of [i + 1, i + 2, i - 1]) if (j >= 0 && j < R.pages.length) getUrl(j).then(u => { const im = new Image(); im.src = u; }).catch(() => {});
+  }
+
+  function step(dir) {                      // dir: +1 maju, -1 mundur
+    if (R.flow) { flowPage(dir); return; }
+    if (cfg.mode === 'web') { stage.scrollBy({ top: dir * stage.clientHeight * 0.85, behavior: 'smooth' }); return; }
+    const h = R.dh * R.s;
+    if (h > R.H + 2) {
+      if (dir > 0 && R.y > R.H - h + 2) { R.y = Math.max(R.H - h, R.y - R.H * 0.85); clampPos(); apply(); return; }
+      if (dir < 0 && R.y < -2) { R.y = Math.min(0, R.y + R.H * 0.85); clampPos(); apply(); return; }
+    }
+    if (dir > 0 && R.i >= R.pages.length - 1) return toast('Halaman terakhir');
+    if (dir < 0 && R.i <= 0) return toast('Halaman pertama');
+    showPage(R.i + dir, dir < 0 ? 'bottom' : 'top');
+  }
+
+  // ---- mode webtoon ----
+  let io;
+  function buildStrip() {
+    strip.innerHTML = '';
+    if (io) io.disconnect();
+    io = new IntersectionObserver(es => {
+      es.forEach(en => {
+        const im = en.target, i = +im.dataset.i;
+        if (en.isIntersecting && !im.src) getUrl(i).then(u => { im.src = u; }).catch(() => {});
+      });
+    }, { root: stage, rootMargin: '1800px 0px' });
+    R.pages.forEach((_, i) => { const im = document.createElement('img'); im.dataset.i = i; im.alt = ''; strip.appendChild(im); io.observe(im); });
+    stage.onscroll = () => {
+      let best = 0; const mid = stage.scrollTop + stage.clientHeight * 0.4;
+      for (const im of strip.children) { if (im.offsetTop <= mid) best = +im.dataset.i; else break; }
+      if (best !== R.i) { R.i = best; updateLabels(); saveProgress(); }
+    };
+  }
+  function scrollToPage(i) { const im = strip.children[i]; if (im) stage.scrollTop = im.offsetTop; }
+
+  // ---- progres & riwayat ----
+  let saveT;
+  function writeProgress() {
+    clearTimeout(saveT);
+    if (!R.id || !R.pages.length) return;
+    const h = store.get('hist', []).filter(x => x.id !== R.id);
+    h.unshift({ id: R.id, title: R.title, page: R.i, total: R.pages.length, t: Date.now() });
+    h.slice(30).forEach(x => forgetItem(x.id));
+    store.set('hist', h.slice(0, 30));
+  }
+  function saveProgress() { clearTimeout(saveT); saveT = setTimeout(writeProgress, 400); }
+  // dipanggil Android saat app ditinggalkan, supaya posisi baca tidak pernah tertinggal
+  window.flushProgress = () => { if (reader.style.display === 'block') writeProgress(); };
+  async function makeThumb() {
+    return;   // cover memakai gambar buatan (genArt), tidak mengambil dari halaman
+    try {
+      if (store.get('thumb:' + R.id, null)) return;
+      const pick = (R.pdf || R.epub || R.pages.length < 2) ? 0 : Math.floor(Math.random() * R.pages.length);
+      const url = await getUrl(pick);
+      const im = new Image(); im.src = url; await im.decode();
+      const c = document.createElement('canvas'), k = 88 / im.naturalWidth;
+      c.width = 88; c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      store.set('thumb:' + R.id, c.toDataURL('image/jpeg', 0.6));
+    } catch {}
+  }
+
+  function startReader(res) {
+    R.urls.forEach(u => URL.revokeObjectURL(u)); R.urls.clear(); R.loading.clear();
+    if (R.pdf && R.pdf !== res.pdf) { try { R.pdf.destroy(); } catch {} }
+    if (R.epub && R.epub.urls) R.epub.urls.forEach(u => URL.revokeObjectURL(u));
+    flowToken++; fbody.innerHTML = ''; reader.classList.remove('flowing');
+    res.pages.forEach((pp, k) => { pp.oi = k; });
+    const gone = (res.pdf || res.epub) ? [] : store.get('del:' + res.id, []);
+    let shown = gone.length ? res.pages.filter(pp => !gone.includes(pp.oi)) : res.pages;
+    if (!shown.length) { shown = res.pages; store.set('del:' + res.id, []); }
+    Object.assign(R, { article: !!res.article, all: res.pages, cum: null, heads: null, paras: null, hl: [], id: res.id, title: res.title, pages: shown, i: 0, s: 1, nw: 0, pdf: res.pdf || null, epub: res.epub || null, flow: false, first: null });
+    $('ttl').textContent = cleanTitle(res.title);
+    const saved = store.get('hist', []).find(x => x.id === res.id);
+    $('home').style.display = 'none';
+    reader.style.display = 'block';
+    bridge(true);
+    setMenu(false);
+    const start = saved && saved.page > 0 && saved.page < shown.length ? saved.page : 0;
+    R.i = start; updateLabels();
+    if (R.epub) enterEpub(start); else if (R.pdf && cfg.flow) enterFlow(start); else showPagesMode(start);
+    if (start > 0) toast('Dilanjutkan dari halaman ' + (start + 1));
+    else toast((R.pdf && cfg.flow) || R.epub ? 'Ketuk layar untuk menu' : 'Ketuk tepi layar untuk pindah halaman');
+    native('remember', res.id);
+    saveProgress(); makeThumb(); updateRevBtn();
+  }
+  function closeReader() {
+    flowToken++; hideProg(); hideSel(false); reader.classList.remove('flowing'); R.flow = false; fbody.innerHTML = '';
+    reader.style.display = 'none'; $('home').style.display = 'block';
+    bridge(false); renderHistory();
+  }
+  window.handleBack = () => { if ($('rvm').classList.contains('on')) { $('rvm').classList.remove('on'); return true; } if (sheet.classList.contains('on')) { closeSheet(); return true; } if (selOn) { hideSel(true); return true; } if (reader.style.display === 'block') { if (reader.classList.contains('menu')) closeReader(); else setMenu(true); return true; } return false; };
+  window.volKey = d => { if (reader.style.display === 'block') step(d); };
+
+  // ---- mode teks (PDF dibaca seperti EPUB) ----
+  const flowEl = $('flow'), fbody = $('fbody');
+  let flowToken = 0, flowT, sp = { t: 0, d: 0 };
+  const showProg = (msg, f) => { $('fprog').style.display = 'block'; $('fmsg').textContent = msg; $('fbar').style.width = Math.round(f * 100) + '%'; };
+  const hideProg = () => { $('fprog').style.display = 'none'; };
+  function applyFlowStyle() {
+    flowEl.className = cfg.ftheme + (cfg.fpaged ? ' paged' : ''); reader.classList.toggle('pagedon', !!cfg.fpaged);
+    flowEl.style.setProperty('--fs', cfg.fsize + 'px');
+    let ff = BUILTIN.serif[1];
+    if (BUILTIN[cfg.ffont]) ff = BUILTIN[cfg.ffont][1];
+    else { const u = userFonts.find(x => 'u:' + x.id === cfg.ffont); if (u) ff = '"' + u.family + '", Georgia, serif'; }
+    flowEl.style.setProperty('--ff', ff);
+    if (!ALN[cfg.falign]) cfg.falign = 'left';
+    flowEl.style.setProperty('--ta', cfg.falign);
+    flowEl.style.setProperty('--tah', cfg.falign === 'justify' ? 'left' : cfg.falign);
+    flowEl.style.setProperty('--hy', cfg.falign === 'justify' ? 'auto' : 'manual');
+    const T = { paper: ['#fbfaf7', '#23262d'], sepia: ['#f1e6cc', '#3b2f1e'], dark: ['#14171d', '#d3d7e0'] }[cfg.ftheme] || ['#fbfaf7', '#23262d'];
+    $('pcT').style.setProperty('--pcbg', T[0]); $('pcB').style.setProperty('--pcbg', T[0]);
+    info.style.setProperty('--ibg', T[0]); info.style.setProperty('--ifg', T[1]);
+    applyInfo();
+  }
+  function topIndex() {
+    const ch = fbody.children, y = flowEl.scrollTop + (cfg.fpaged ? padTop() + 2 : 24) - fbody.offsetTop;
+    let lo = 0, hi = ch.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ch[m].offsetTop <= y) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  // ---- mode halaman: layar = satu halaman, tidak bisa digulir bebas ----
+  const padTop = () => parseFloat(getComputedStyle(fbody).paddingTop) || 28;
+  const PAD_B = 16;
+  let pgStack = [], pgCut = 0, pgLast = false;
+  const absTop = el => fbody.offsetTop + el.offsetTop;
+  function paraAt(y) {
+    const ch = fbody.children; let lo = 0, hi = ch.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (absTop(ch[m]) <= y) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  // atas baris pertama yang bagian bawahnya melewati y (baris yang terpotong, atau baris berikutnya)
+  function lineTopAt(y) {
+    const ch = fbody.children, n = ch.length; if (!n) return y;
+    const base = flowEl.getBoundingClientRect().top - flowEl.scrollTop, k0 = paraAt(y);
+    for (let k = k0; k < Math.min(n, k0 + 2); k++) {
+      const el = ch[k], r = document.createRange(); r.selectNodeContents(el);
+      let best = Infinity;
+      Array.prototype.forEach.call(r.getClientRects(), q => { if (q.height < 2) return; const t = q.top - base, b = q.bottom - base; if (b > y + 0.5 && t < best) best = t; });
+      if (best < Infinity) return best;
+    }
+    return y;
+  }
+  function endY() { const l = fbody.lastElementChild; return l ? absTop(l) + l.offsetHeight : 0; }
+  function layoutPage() {
+    const tc = $('pcT'), bc = $('pcB');
+    if (!cfg.fpaged || !R.flow || !fbody.children.length) { return; }
+    const H = flowEl.clientHeight, T = flowEl.scrollTop, Yc = T + H - PAD_B;
+    const top = Math.max(0, padTop() - 6);
+    tc.style.height = (T > 0 ? top : 0) + 'px';
+    if (Yc >= endY()) { pgLast = true; pgCut = endY(); bc.style.height = '0px'; return; }
+    pgLast = false;
+    const nl = lineTopAt(Yc);
+    pgCut = Math.max(T + 40, Math.min(Yc, nl));
+    pgNext = nl;
+    bc.style.height = Math.max(0, H - (pgCut - T)) + 'px';
+  }
+  let pgNext = 0;
+  function alignPage() {   // rapikan posisi saat ini ke awal baris
+    if (!cfg.fpaged) return;
+    const y0 = flowEl.scrollTop > 0 ? lineTopAt(flowEl.scrollTop + padTop() - 1) : padTop();
+    flowEl.scrollTop = Math.max(0, y0 - padTop());
+    layoutPage();
+  }
+  function goPage(dir) {
+    if (!cfg.fpaged) return flowPage(dir);
+    const T = flowEl.scrollTop;
+    if (dir > 0) {
+      layoutPage();
+      if (pgLast) { toast('Halaman terakhir'); return; }
+      pgStack.push(T); if (pgStack.length > 400) pgStack.shift();
+      flowEl.scrollTop = Math.max(0, pgNext - padTop());
+    } else {
+      if (T <= 1) { toast('Halaman pertama'); return; }
+      if (pgStack.length) flowEl.scrollTop = pgStack.pop();
+      else {
+        const H = flowEl.clientHeight, est = T + padTop() - (H - padTop() - PAD_B);
+        flowEl.scrollTop = Math.max(0, (est <= padTop() ? padTop() : lineTopAt(est)) - padTop());
+      }
+    }
+    layoutPage();
+  }
+  function scrollFlowToIdx(k) {
+    const el = fbody.children[k]; if (!el) return;
+    if (cfg.fpaged) { pgStack = []; flowEl.scrollTop = Math.max(0, absTop(el) - padTop()); layoutPage(); }
+    else flowEl.scrollTop = fbody.offsetTop + el.offsetTop - 12;
+  }
+  window.addEventListener('resize', () => { if (R.flow) { pgStack = []; alignPage(); } });
+  // geser (kiri/kanan atau atas/bawah) = ganti halaman
+  let tch = null;
+  flowEl.addEventListener('touchstart', e => { tch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+  flowEl.addEventListener('touchend', e => {
+    if (!tch || !cfg.fpaged || !R.flow) { tch = null; return; }
+    const c = e.changedTouches[0], dx = c.clientX - tch.x, dy = c.clientY - tch.y, dt = Date.now() - tch.t; tch = null;
+    const sel = window.getSelection();
+    if (selOn || (sel && !sel.isCollapsed) || dt > 900) return;
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax > 50 && ax > ay * 1.4) goPage(dx < 0 ? 1 : -1);
+    else if (ay > 60 && ay > ax * 1.4) goPage(dy < 0 ? 1 : -1);
+  }, { passive: true });
+  function scrollFlowToPage(pg) { if (R.first) scrollFlowToIdx(R.first[Math.max(0, Math.min(pg, R.first.length - 1))]); }
+  function syncFlowPos() {
+    if (!R.flow || !fbody.children.length) return;
+    const el = fbody.children[topIndex()], pgi = el ? +el.dataset.p : R.i;
+    if (pgi !== R.i) { R.i = pgi; updateLabels(); saveProgress(); }
+    trackSpeed(); updateInfo();
+  }
+  function restyle(fn) {
+    const k = R.flow && fbody.children.length ? topIndex() : 0;
+    fn(); saveCfg(); applyFlowStyle(); scrollFlowToIdx(k);
+  }
+  async function extractFlow(token, onProg) {
+    const pdf = R.pdf, n = pdf.numPages, pages = new Array(n);
+    let done = 0;
+    const work = async i => {
+      const page = await pdf.getPage(i + 1);
+      const vp = page.getViewport({ scale: 1 });
+      const tc = await page.getTextContent();
+      page.cleanup();
+      pages[i] = { i, W: vp.width, H: vp.height, lines: linesFromItems(tc.items, (x, y) => vp.convertToViewportPoint(x, y)) };
+      done++;
+      if (onProg) onProg(done, n); else if (token === flowToken && (done % 4 === 0 || done === n)) showProg('Menyiapkan teks… ' + done + ' / ' + n, done / n);
+    };
+    for (let s = 0; s < n; s += 6) {
+      if (token !== flowToken) return null;
+      await Promise.all(Array.from({ length: Math.min(6, n - s) }, (_, k) => work(s + k)));
+    }
+    return flowFromPages(pages);
+  }
+  const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function renderFlow(paras, startPage) {
+    const first = new Array(R.pages.length).fill(-1);
+    let html = '';
+    paras.forEach((q, k) => {
+      if (first[q.p] < 0) first[q.p] = k;
+      if (q.src) { html += '<p class="im" data-p="' + q.p + '"><img alt="" src="' + q.src + '"' + (q.w && q.ih ? ' width="' + q.w + '" height="' + q.ih + '"' : '') + '></p>'; return; }
+      html += q.h ? '<h2 data-p="' + q.p + '">' + escHtml(q.t) + '</h2>' : '<p' + (q.g ? ' class="g"' : '') + ' data-p="' + q.p + '">' + escHtml(q.t) + '</p>';
+    });
+    let nxt = paras.length - 1;
+    for (let i = first.length - 1; i >= 0; i--) { if (first[i] < 0) first[i] = nxt; else nxt = first[i]; }
+    const cum = new Array(paras.length + 1), heads = [];
+    cum[0] = 0; paras.forEach((q, k) => { cum[k + 1] = cum[k] + q.t.length; if (q.h) heads.push(k); });
+    R.cum = cum; R.heads = heads; R.paras = paras; sp.t = 0;
+    R.first = first; fbody.innerHTML = html; loadHL();
+    scrollFlowToPage(startPage); syncFlowPos(); updateLabels();
+  }
+  function enterEpub(startPage) {
+    flowToken++; R.flow = true; R.first = null; reader.classList.add('flowing'); setMenu(false);
+    applyFlowStyle(); fbody.innerHTML = ''; hideProg(); updateLabels();
+    renderFlow(R.epub.paras, startPage);
+  }
+  async function enterFlow(startPage) {
+    const token = ++flowToken;
+    R.flow = true; R.first = null; reader.classList.add('flowing'); setMenu(false);
+    applyFlowStyle(); fbody.innerHTML = ''; showProg('Menyiapkan teks…', 0); updateLabels();
+    let data = await idbGet(R.id);
+    if (token !== flowToken) return;
+    let paras = data && data.v === CACHE_V ? data.paras : null;
+    if (!paras) {
+      try { paras = await extractFlow(token); } catch (e) { paras = null; }
+      if (token !== flowToken) return;
+      if (paras) idbSet(R.id, { v: CACHE_V, paras });
+    }
+    hideProg();
+    const chars = paras ? paras.reduce((a, q) => a + q.t.length, 0) : 0;
+    if (chars < 40 * Math.max(1, Math.min(R.pages.length, 10))) {
+      toast('PDF ini tidak punya teks (hasil scan), dibuka sebagai halaman');
+      showPagesMode(startPage); return;
+    }
+    renderFlow(paras, startPage);
+  }
+  function showPagesMode(i) {
+    flowToken++; hideProg();
+    reader.classList.remove('flowing'); R.flow = false; fbody.innerHTML = '';
+    stage.classList.toggle('web', cfg.mode === 'web');
+    if (cfg.mode === 'web') { buildStrip(); updateLabels(); requestAnimationFrame(() => scrollToPage(i)); }
+    else { strip.innerHTML = ''; showPage(i, 'top'); }
+    updateLabels();
+  }
+  flowEl.addEventListener('scroll', () => { if (selOn && !selKeep) hideSel(false); if (R.flow) { clearTimeout(flowT); flowT = setTimeout(syncFlowPos, 150); } }, { passive: true });
+  $('fseek').oninput = e => { R.i = +e.target.value - 1; updateLabels(); };
+  $('fseek').onchange = e => { sp.t = 0; scrollFlowToPage(+e.target.value - 1); syncFlowPos(); };
+  $('flowBtn').onclick = () => { cfg.flow = true; saveCfg(); enterFlow(R.i); };
+  $('fcancel').onclick = e => { e.stopPropagation(); cfg.flow = false; saveCfg(); showPagesMode(R.i); };
+  // ---- aksi bar, bar kustom, font impor, bar info ----
+  const BUILTIN = {
+    serif: ['Serif', 'Georgia, "Noto Serif", "Times New Roman", serif'],
+    sans: ['Sans-serif', 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'],
+    mono: ['Monospace', 'ui-monospace, "Roboto Mono", "Courier New", monospace']
+  };
+  const ALIGNS = ['left', 'justify', 'center', 'right'];
+  const ALN = { left: [ICON.alL, 'Rata kiri'], justify: [ICON.alJ, 'Rata kiri-kanan'], center: [ICON.alC, 'Rata tengah'], right: [ICON.alR, 'Rata kanan'] };
+  const THEMES = { paper: 'Tema: terang', sepia: 'Tema: sepia', dark: 'Tema: gelap' };
+  const sheet = $('sheet'), sbox = $('sbox'), info = $('info');
+  let userFonts = [];
+  const faces = new Map();
+
+  const ACT = {
+    fMinus: { ic: () => ICON.smaller, lb: 'Perkecil huruf', run: () => restyle(() => { cfg.fsize = Math.max(12, cfg.fsize - 2); }) },
+    fPlus: { ic: () => ICON.bigger, lb: 'Perbesar huruf', run: () => restyle(() => { cfg.fsize = Math.min(40, cfg.fsize + 2); }) },
+    falign: { ic: () => (ALN[cfg.falign] || ALN.left)[0], lb: 'Perataan teks', run: () => {
+      restyle(() => { cfg.falign = ALIGNS[(ALIGNS.indexOf(cfg.falign) + 1) % ALIGNS.length]; });
+      renderFBar(); toast(ALN[cfg.falign][1]);
+    } },
+    fTheme: { ic: () => ICON.theme, lb: 'Tema warna', run: () => { restyle(() => { cfg.ftheme = { paper: 'sepia', sepia: 'dark', dark: 'paper' }[cfg.ftheme] || 'paper'; }); toast(THEMES[cfg.ftheme]); } },
+    fFont: { ic: () => ICON.font, lb: 'Font', run: () => openFonts() },
+    fPages: { ic: () => ICON.page, lb: 'Baca sebagai halaman', run: () => { if (R.epub) { toast((R.article ? 'Artikel' : 'EPUB') + ' hanya bisa dibaca sebagai teks'); return; } cfg.flow = false; saveCfg(); showPagesMode(R.i); } },
+    fPdf: { ic: () => ICON.save, lb: 'Simpan sebagai PDF', run: () => {
+      setMenu(false);
+      setTimeout(() => { if (window.Android && typeof Android.printPage === 'function') Android.printPage(R.title || 'komik'); else window.print(); }, 250);
+    } },
+    fCut: { ic: () => ICON.cut, lb: 'Potong & ekspor (PDF / EPUB)', run: () => { if (!R.pdf) { toast('Hanya untuk file PDF'); return; } openCutSheet(); } },
+    fReview: { ic: () => ICON.star, lb: 'Bintang & ulasan', run: () => openReview(revKey(R.id), cleanTitle(R.title)) },
+    fNotes: { ic: () => ICON.note, lb: 'Sorotan & catatan', run: () => openNotes() },
+    fInfo: { ic: () => ICON.info, lb: 'Tampilkan / sembunyikan bar info', run: () => { cfg.info.on = !cfg.info.on; saveCfg(); applyInfo(); toast(cfg.info.on ? 'Bar info tampil' : 'Bar info disembunyikan'); } }
+  };
+  const ACT_IDS = Object.keys(ACT);
+  cfg.fbar = (Array.isArray(cfg.fbar) ? cfg.fbar : DEF_BAR.slice()).filter((id, i, a) => ACT[id] && a.indexOf(id) === i);
+
+  // ---- bar bawah (tombol ikon, bisa diatur) ----
+  function renderFBar() {
+    const box = $('frow'), ids = cfg.fbar.concat('_more');
+    box.innerHTML = '';
+    box.style.gridTemplateColumns = 'repeat(' + (cfg.fbar2 ? Math.ceil(ids.length / 2) : ids.length) + ', minmax(0, 1fr))';
+    ids.forEach(id => {
+      const m = id === '_more', b = document.createElement('button');
+      b.className = 'ib'; b.dataset.a = id; b.innerHTML = svg(m ? ICON.more : ACT[id].ic());
+      const lb = m ? 'Lainnya' : ACT[id].lb; b.title = lb; b.setAttribute('aria-label', lb);
+      box.append(b);
+    });
+  }
+  $('frow').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.a === '_more') openMore(); else ACT[b.dataset.a].run();
+  });
+
+  // ---- sheet (panel dari bawah) ----
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  function showSheet(build, top) { const st = sbox.scrollTop; sbox.innerHTML = ''; sheet.classList.toggle('top', !!top); build(sbox); sheet.classList.add('on'); sbox.scrollTop = st; }
+  function closeSheet() { sheet.classList.remove('on'); }
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  const rowItem = (icon, text) => { const r = mk('div', 'si', (icon ? svg(icon) : '') + '<span class="t"></span>'); r.querySelector('.t').textContent = text; return r; };
+  function checkRow(text, val, on) {
+    const r = rowItem(null, text), c = document.createElement('input');
+    c.type = 'checkbox'; c.checked = !!val; c.onchange = () => on(c.checked);
+    r.append(c); r.onclick = e => { if (e.target !== c) { c.checked = !c.checked; on(c.checked); } };
+    return r;
+  }
+  const commit = () => { saveCfg(); renderFBar(); applyInfo(); };
+
+  function openMore() {
+    showSheet(b => {
+      b.append(mk('h3', null, 'Lainnya'));
+      ACT_IDS.filter(id => !cfg.fbar.includes(id) && (id !== 'fCut' || R.pdf)).forEach(id => {
+        const r = rowItem(ACT[id].ic(), ACT[id].lb);
+        r.onclick = () => { closeSheet(); ACT[id].run(); };
+        b.append(r);
+      });
+      const c = rowItem(ICON.tune, 'Sesuaikan bar…'); c.onclick = openCustom; b.append(c);
+    });
+  }
+
+  const INFO_ITEMS = [['bat', 'Baterai'], ['clk', 'Jam'], ['ch', 'Judul bab (tengah)'], ['pg', 'Halaman / total'], ['pct', 'Persen baca'], ['left', 'Sisa waktu baca']];
+  function openCustom() {
+    showSheet(b => {
+      b.append(mk('h3', null, 'Sesuaikan bar'));
+      b.append(checkRow('Dua baris', cfg.fbar2, v => { cfg.fbar2 = v; commit(); }));
+      b.append(mk('h4', null, 'Tombol bar (urutan dari kiri)'));
+      cfg.fbar.concat(ACT_IDS.filter(id => !cfg.fbar.includes(id))).forEach(id => {
+        const i = cfg.fbar.indexOf(id), vis = i >= 0;
+        const r = rowItem(ACT[id].ic(), ACT[id].lb), c = document.createElement('input');
+        c.type = 'checkbox'; c.checked = vis;
+        c.onchange = () => { if (c.checked) cfg.fbar.push(id); else cfg.fbar.splice(cfg.fbar.indexOf(id), 1); commit(); openCustom(); };
+        r.onclick = e => { if (e.target === c) return; c.checked = !c.checked; c.onchange(); };
+        r.append(c);
+        const mv = (ic, to) => {
+          const x = mk('button', 'mv', svg(ic));
+          if (!vis || to < 0 || to >= cfg.fbar.length) { x.disabled = true; if (!vis) x.style.visibility = 'hidden'; }
+          x.onclick = e => { e.stopPropagation(); const a = cfg.fbar; [a[i], a[to]] = [a[to], a[i]]; commit(); openCustom(); };
+          return x;
+        };
+        r.append(mv(ICON.up, i - 1), mv(ICON.down, i + 1));
+        b.append(r);
+      });
+      b.append(mk('h4', null, 'Navigasi'));
+      b.append(checkRow('Mode halaman (tertahan, tanpa gulir bebas)', cfg.fpaged, v => { cfg.fpaged = v; saveCfg(); const k = topIndex(); applyFlowStyle(); scrollFlowToIdx(k); }));
+      b.append(checkRow('Ketuk tepi kiri/kanan = pindah halaman', cfg.tapnav, v => { cfg.tapnav = v; saveCfg(); }));
+      b.append(mk('h4', null, 'Bar info (bawah layar)'));
+      b.append(checkRow('Tampilkan bar info', cfg.info.on, v => { cfg.info.on = v; commit(); }));
+      INFO_ITEMS.forEach(([k, t]) => b.append(checkRow(t, cfg.info[k], v => { cfg[ 'info' ][k] = v; commit(); })));
+      const rs = mk('button', 'sbtn', 'Kembalikan bawaan');
+      rs.onclick = () => { cfg.fbar = DEF_BAR.slice(); cfg.fbar2 = false; cfg.info = Object.assign({}, DEF_INFO); commit(); openCustom(); };
+      const ok = mk('button', 'sbtn pri', 'Selesai'); ok.onclick = closeSheet;
+      b.append(rs, ok);
+    });
+  }
+
+  // ---- font impor (disimpan di IndexedDB, tetap ada setelah app ditutup) ----
+  const fdb = () => new Promise((res, rej) => { const r = indexedDB.open('komikfonts', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function fAll() { try { const db = await fdb(); return await new Promise(res => { const q = db.transaction('f').objectStore('f').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); } catch { return []; } }
+  async function fPut(o) { const db = await fdb(); return new Promise((res, rej) => { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(o); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+  async function fDel(id) { try { const db = await fdb(); db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch {} }
+  async function regFont(family, data, id) {
+    const ff = new FontFace(family, data.slice(0));
+    await ff.load(); document.fonts.add(ff); faces.set(id, ff);
+  }
+  async function loadUserFonts() {
+    const all = await fAll(); userFonts = [];
+    for (const o of all) { try { await regFont(o.family, o.data, o.id); userFonts.push({ id: o.id, name: o.name, family: o.family }); } catch {} }
+    if (/^u:/.test(cfg.ffont) && !userFonts.some(f => 'u:' + f.id === cfg.ffont)) cfg.ffont = 'serif';
+    applyFlowStyle();
+  }
+  async function importFonts(files) {
+    let last = null, bad = 0;
+    for (const f of files) {
+      try {
+        const data = await f.arrayBuffer();
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const o = { id, name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40), family: 'UF' + id, data };
+        await regFont(o.family, data, id);
+        await fPut(o);
+        userFonts.push({ id, name: o.name, family: o.family }); last = id;
+      } catch { bad++; }
+    }
+    if (bad) toast(bad + ' file bukan font yang valid');
+    if (last) { restyle(() => { cfg.ffont = 'u:' + last; }); toast('Font diimpor'); }
+    if (sheet.classList.contains('on')) openFonts();
+  }
+  $('fontFile').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) importFonts(fs); };
+  function openFonts() {
+    showSheet(b => {
+      b.append(mk('h3', null, 'Font'));
+      const list = Object.keys(BUILTIN).map(k => ({ key: k, name: BUILTIN[k][0], css: BUILTIN[k][1] }))
+        .concat(userFonts.map(f => ({ key: 'u:' + f.id, name: f.name, css: '"' + f.family + '", serif', user: f })));
+      list.forEach(f => {
+        const r = mk('div', 'si' + (cfg.ffont === f.key ? ' sel' : ''), '<span class="t"></span>');
+        const t = r.querySelector('.t'); t.style.fontFamily = f.css; t.style.fontSize = '17px'; t.textContent = f.name + ' · Aa 123';
+        r.onclick = () => { restyle(() => { cfg.ffont = f.key; }); openFonts(); };
+        if (f.user) {
+          const d = mk('button', 'mv', svg(ICON.close)); d.title = 'Hapus font';
+          d.onclick = async e => {
+            e.stopPropagation();
+            await fDel(f.user.id);
+            const ff = faces.get(f.user.id); if (ff) { try { document.fonts.delete(ff); } catch {} faces.delete(f.user.id); }
+            userFonts = userFonts.filter(x => x !== f.user);
+            if (cfg.ffont === f.key) restyle(() => { cfg.ffont = 'serif'; });
+            openFonts();
+          };
+          r.append(d);
+        }
+        b.append(r);
+      });
+      const imp = mk('button', 'sbtn pri', svg(ICON.plus) + '<span>Impor font (.ttf .otf .woff .woff2)</span>');
+      imp.onclick = () => $('fontFile').click();
+      b.append(imp, mk('p', 'hint', 'Font yang diimpor disimpan di perangkat dan tetap ada saat aplikasi dibuka lagi.'));
+    });
+  }
+
+  // ---- bar info (baterai, jam, bab, halaman, sisa waktu) ----
+  let bat = { l: -1, c: false };
+  function readBat() {
+    const s = native('battery');
+    if (typeof s === 'string' && s.indexOf(':') > 0) { const p = s.split(':'); bat = { l: +p[0], c: p[1] === '1' }; }
+  }
+  if (!window.Android && navigator.getBattery) navigator.getBattery().then(b => {
+    const u = () => { bat = { l: Math.round(b.level * 100), c: b.charging }; updateInfo(); };
+    u(); b.onlevelchange = b.onchargingchange = u;
+  }).catch(() => {});
+  const pad2 = n => (n < 10 ? '0' : '') + n;
+  function fmtLeft(min) {
+    const t = Math.max(1, Math.round(min)), j = Math.floor(t / 60), m = t % 60;
+    return 'Sisa ' + (j ? j + ' jam ' : '') + (m || !j ? m + ' menit' : '');
+  }
+  function trackSpeed() {
+    if (!R.cum || !fbody.children.length) return;
+    const now = Date.now(), done = R.cum[Math.min(topIndex(), R.cum.length - 1)];
+    if (sp.t) {
+      const dt = (now - sp.t) / 60000, dd = done - sp.d;
+      if (dt > 0.06 && dt < 4 && dd > 0) { const v = dd / dt; if (v >= 300 && v <= 5000) { cfg.cpm = Math.round(cfg.cpm * 0.85 + v * 0.15); saveCfg(); } }
+    }
+    sp = { t: now, d: done };
+  }
+  function updateInfo() {
+    if (!reader.classList.contains('flowing') || !cfg.info.on) return;
+    const I = cfg.info, has = !!(R.cum && fbody.children.length), k = has ? topIndex() : 0;
+    const tot = R.cum ? R.cum[R.cum.length - 1] : 0, done = has ? R.cum[Math.min(k, R.cum.length - 1)] : 0;
+    const d = new Date(), parts = [];
+    if (I.bat) { readBat(); if (bat.l >= 0) parts.push('<span class="bat' + (bat.c ? ' chg' : '') + '">' + bat.l + '</span>'); }
+    if (I.clk) parts.push('<span>' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span>');
+    $('iL').innerHTML = parts.join('');
+    let ch = '';
+    if (I.ch && has && R.heads && R.heads.length) {
+      let lo = 0, hi = R.heads.length - 1, f = -1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (R.heads[m] <= k) { f = m; lo = m + 1; } else hi = m - 1; }
+      if (f >= 0 && fbody.children[R.heads[f]]) ch = fbody.children[R.heads[f]].textContent;
+    }
+    $('iC').textContent = ch;
+    const right = [];
+    if (I.pg) right.push((R.i + 1) + '/' + R.pages.length);
+    if (I.pct && tot) right.push(Math.round(done / tot * 100) + '%');
+    $('iR').textContent = right.join('  ');
+    $('iT').textContent = I.left && tot ? fmtLeft((tot - done) / Math.max(300, cfg.cpm)) : '';
+    reader.style.setProperty('--ih', info.offsetHeight + 'px');
+  }
+  function applyInfo() { reader.classList.toggle('hasinfo', !!cfg.info.on); updateInfo(); }
+  setInterval(() => { if (R.flow) updateInfo(); }, 20000);
+
+
+  // ---- ketuk kiri/kanan = pindah halaman (mode teks) ----
+  function flowPage(dir) {
+    const el = flowEl, step = Math.max(80, el.clientHeight - Math.round(cfg.fsize * 1.65));
+    if (dir > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2) { toast('Halaman terakhir'); return; }
+    if (dir < 0 && el.scrollTop <= 1) { toast('Halaman pertama'); return; }
+    el.scrollTop = el.scrollTop + dir * step;
+  }
+  let selHiddenAt = 0;
+  flowEl.addEventListener('click', e => {
+    if (selOn || Date.now() - selHiddenAt < 450) { hideSel(true); return; }
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+    const hl = e.target.closest && e.target.closest('.hl');
+    if (hl) { openHlBar(hl); return; }
+    if (reader.classList.contains('menu')) { setMenu(false); return; }
+    if (cfg.tapnav) {
+      const f = e.clientX / flowEl.clientWidth;
+      if (f > 0.67) { goPage(1); return; }
+      if (f < 0.33) { goPage(-1); return; }
+    }
+    setMenu(true);
+  });
+
+  // ---- sorotan, catatan, terjemah ----
+  const HLC = [['#f9d55b', 'Kuning'], ['#7ed48a', 'Hijau'], ['#6fb5f0', 'Biru'], ['#f48fb1', 'Merah muda'], ['#ffb066', 'Oranye']];
+  const nbub = $('nbub');
+  const hex6 = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const colOf = c => typeof c === 'string' ? (hex6(c) || HLC[0][0]) : (HLC[c] ? HLC[c][0] : HLC[0][0]);
+  const alphaHex = () => Math.round(Math.max(10, Math.min(100, cfg.hlAlpha || 50)) / 100 * 255).toString(16).padStart(2, '0');
+  const pal = () => (Array.isArray(cfg.hlPal) && cfg.hlPal.length === 5 && cfg.hlPal.every(hex6)) ? cfg.hlPal : HLC.map(c => c[0]);
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+    return '#' + [f(0), f(8), f(4)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function hexToHsl(hx) {
+    const r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    let h = 0, s = 0;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+  const inkFor = hx => { const r = parseInt(hx.slice(1, 3), 16), g = parseInt(hx.slice(3, 5), 16), b = parseInt(hx.slice(5, 7), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#1b1b1b' : '#fff'; };
+  const bar = $('selbar');
+  let selOn = false, selKeep = false, selMode = 'sel', selG = null, cur = null, selT;
+  const hlKey = () => 'hl:' + R.id;
+  const hlSave = () => store.set(hlKey(), R.hl);
+  const newG = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const groupRecs = g => R.hl.filter(r => r.g === g);
+
+  function renderPara(k) {
+    const el = fbody.children[k]; if (!el || !R.paras || !R.paras[k]) return;
+    const t = R.paras[k].t, recs = R.hl.filter(r => r.k === k && r.ok !== false);
+    if (!recs.length) { el.innerHTML = escHtml(t); return; }
+    const cuts = new Set([0, t.length]); recs.forEach(r => { cuts.add(r.s); cuts.add(r.e); });
+    const pts = [...cuts].filter(x => x >= 0 && x <= t.length).sort((a, b) => a - b);
+    let html = '';
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], seg = escHtml(t.slice(a, b));
+      const cov = recs.filter(r => r.s <= a && r.e >= b);
+      if (!cov.length) { html += seg; continue; }
+      const top = cov.reduce((x, y) => (y.ts >= x.ts ? y : x));
+      const dot = recs.some(r => r.n && r.e === b && r.s < b && !R.hl.some(q => q.g === r.g && (q.k > r.k || (q.k === r.k && q.s > r.s))));
+      const col = colOf(top.c);
+      html += '<span class="hl s' + top.st + (dot ? ' n' : '') + '" data-g="' + top.g + '" style="--hc:' + col + ';--hb:' + col + alphaHex() + '">' + seg + '</span>';
+    }
+    el.innerHTML = html;
+  }
+  const rerender = ks => [...new Set(ks)].forEach(renderPara);
+  function loadHL() {
+    R.hl = store.get(hlKey(), []);
+    if (!Array.isArray(R.hl)) R.hl = [];
+    R.hl.forEach(r => {
+      const q = R.paras && R.paras[r.k]; r.ok = true;
+      if (!q) { r.ok = false; return; }
+      if (q.t.slice(r.s, r.e) === r.t) return;
+      const i = q.t.indexOf(r.t);
+      if (i >= 0) { r.s = i; r.e = i + r.t.length; } else r.ok = false;
+    });
+    rerender(R.hl.map(r => r.k));
+  }
+  function addHL(c, color, style, note) {
+    const g = newG(), ts = Date.now();
+    c.recs.forEach(x => R.hl.push({ g, k: x.k, s: x.s, e: x.e, t: x.t, c: color, st: style, n: note || '', p: +(fbody.children[x.k] && fbody.children[x.k].dataset.p) || 0, ts, ok: true }));
+    hlSave(); rerender(c.recs.map(x => x.k)); return g;
+  }
+  function setGroup(g, patch) { const rs = groupRecs(g); rs.forEach(r => Object.assign(r, patch)); hlSave(); rerender(rs.map(r => r.k)); }
+  function delGroup(g) { const ks = groupRecs(g).map(r => r.k); R.hl = R.hl.filter(r => r.g !== g); hlSave(); rerender(ks); }
+
+  // ambil pilihan teks -> daftar {k, s, e, t} per paragraf
+  function paraOf(node, off, isEnd) {
+    if (node === fbody) { const i = isEnd ? off - 1 : off; return Math.max(0, Math.min(fbody.children.length - 1, i)); }
+    while (node && node.parentNode !== fbody) node = node.parentNode;
+    return node ? Array.prototype.indexOf.call(fbody.children, node) : -1;
+  }
+  function captureSel() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const r = sel.getRangeAt(0);
+    if (!fbody.contains(r.commonAncestorContainer)) return null;
+    const a = paraOf(r.startContainer, r.startOffset, false), b = paraOf(r.endContainer, r.endOffset, true);
+    if (a < 0 || b < 0 || !R.paras) return null;
+    const recs = [];
+    for (let k = a; k <= b; k++) {
+      const el = fbody.children[k], t = R.paras[k] && R.paras[k].t; if (!el || t == null) continue;
+      let s = 0, e = t.length;
+      if (k === a && r.startContainer !== fbody) { const pr = document.createRange(); pr.selectNodeContents(el); pr.setEnd(r.startContainer, r.startOffset); s = pr.toString().length; }
+      if (k === b && r.endContainer !== fbody) { const pr = document.createRange(); pr.selectNodeContents(el); pr.setEnd(r.endContainer, r.endOffset); e = pr.toString().length; }
+      if (e > s) recs.push({ k, s, e, t: t.slice(s, e) });
+    }
+    if (!recs.length) return null;
+    const text = recs.map(x => x.t).join('\n');
+    if (!text.trim()) return null;
+    return { recs, text, rect: r.getBoundingClientRect() };
+  }
+
+  function placeBar(rect, belowY) {
+    bar.style.display = 'block';
+    const w = bar.offsetWidth, h = bar.offsetHeight, W = reader.clientWidth, H = reader.clientHeight;
+    let x = rect.left + rect.width / 2 - w / 2; x = Math.max(8, Math.min(W - w - 8, x));
+    let y = rect.top - h - 14; if (y < 70) y = rect.bottom + 46;
+    if (belowY != null) y = belowY;
+    y = Math.max(8, Math.min(y, H - h - 8));
+    bar.style.left = x + 'px'; bar.style.top = y + 'px';
+  }
+  function renderSelBar() {
+    const g = selMode === 'hl' ? groupRecs(selG)[0] : null;
+    const st = g ? g.st : cfg.hlStyle, co = colOf(g ? g.c : cfg.hlColor), P = pal();
+    let h1 = '', h2 = '', h3 = '';
+    for (let i = 0; i < 4; i++) h1 += '<button class="sb-b' + (i === st ? ' on' : '') + '" data-x="st' + i + '">' + svg(ICON['hs' + i]) + '</button>';
+    h1 += selMode === 'hl' ? '<button class="sb-b" data-x="del">' + svg(ICON.trash) + '<span>Hapus</span></button>' : '<span></span>';
+    P.forEach((c, i) => { h2 += '<button class="sb-dot' + (c === co ? ' on' : '') + '" style="--c:' + c + '" data-x="co' + i + '"></button>'; });
+    h2 += '<button class="sb-dot pal" data-x="pal" title="Atur warna"></button>';
+    [['copy', ICON.copy, 'Salin'], ['note', ICON.note, 'Catatan'], ['tr', ICON.trans, 'Terjemah'], ['list', ICON.list, 'Daftar']].forEach(a => { h3 += '<button class="sb-b" data-x="' + a[0] + '">' + svg(a[1]) + '<span>' + a[2] + '</span></button>'; });
+    bar.innerHTML = '<div class="g5">' + h1 + '</div><div class="g6">' + h2 + '</div><div class="g4">' + h3 + '</div>';
+  }
+  function showSelBar(rect) { renderSelBar(); selOn = true; placeBar(rect); }
+  function hideSel(clear) {
+    selOn = false; selMode = 'sel'; selG = null; bar.style.display = 'none'; nbub.style.display = 'none';
+    if (clear) { try { window.getSelection().removeAllRanges(); } catch {} }
+  }
+  function openHlBar(span) {
+    const g = span.dataset.g; if (!g || !groupRecs(g).length) return;
+    selMode = 'hl'; selG = g; cur = null;
+    const rect = span.getBoundingClientRect(), rs = groupRecs(g), note = (rs.find(r => r.n) || {}).n || '';
+    if (!note) { showSelBar(rect); return; }
+    nbub.textContent = note;
+    nbub.style.display = 'block'; nbub.style.visibility = 'hidden';
+    const bw = nbub.offsetWidth, bh = nbub.offsetHeight, W = reader.clientWidth;
+    let bx = Math.max(8, Math.min(W - bw - 8, rect.left + rect.width / 2 - bw / 2)), by = rect.top - bh - 8, belowBub = false;
+    if (by < 8) { by = rect.bottom + 8; belowBub = true; }
+    nbub.style.left = bx + 'px'; nbub.style.top = by + 'px'; nbub.style.visibility = 'visible';
+    renderSelBar(); selOn = true;
+    bar.style.display = 'block';
+    placeBar(rect, belowBub ? by + bh + 8 : rect.bottom + 10);
+  }
+  nbub.addEventListener('click', e => { e.stopPropagation(); const g = selG; if (!g) return; hideSel(true); openNote(g, null); });
+  flowEl.addEventListener('scroll', () => { if (selOn && selMode === 'hl') hideSel(false); }, { passive: true });
+  function onSelChange() {
+    if (!R.flow || selMode === 'hl' && selOn) return;
+    if (sheet.classList.contains('on')) return;
+    const c = captureSel();
+    if (!c) { if (selOn) { selHiddenAt = Date.now(); hideSel(false); } return; }
+    cur = c; selMode = 'sel'; selG = null;
+    showSelBar(c.rect);
+  }
+  document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(onSelChange, 220); });
+
+  function copyText(t) {
+    if (native('copy', t) === true) { toast('Disalin'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Disalin'), () => toast('Gagal menyalin'));
+    else toast('Gagal menyalin');
+  }
+  function curText() { return selMode === 'hl' ? groupRecs(selG).map(r => r.t).join('\n') : (cur ? cur.text : ''); }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    const x = b.dataset.x, hlm = selMode === 'hl';
+    if (/^st\d$/.test(x)) {
+      const n = +x[2];
+      if (hlm) setGroup(selG, { st: n }); else { cfg.hlStyle = n; saveCfg(); }
+      renderSelBar(); return;
+    }
+    if (/^co\d$/.test(x)) {
+      const n = pal()[+x[2]];
+      if (hlm) setGroup(selG, { c: n });
+      else { cfg.hlColor = n; saveCfg(); if (cur) addHL(cur, n, cfg.hlStyle, ''); toast('Disorot'); }
+      hideSel(true); return;
+    }
+    if (x === 'pal') { hideSel(true); openColors(); return; }
+    if (x === 'copy') { copyText(curText()); hideSel(true); return; }
+    if (x === 'tr') { const t = curText(); hideSel(true); if (native('translate', t) !== true) toast('Aplikasi penerjemah tidak tersedia'); return; }
+    if (x === 'del') { delGroup(selG); hideSel(true); toast('Sorotan dihapus'); return; }
+    if (x === 'list') { hideSel(true); openNotes(); return; }
+    if (x === 'note') { const g = hlm ? selG : null, c = cur; hideSel(true); openNote(g, c); return; }
+  });
+
+  function openNote(g, c) {
+    const old = g ? (groupRecs(g).find(r => r.n) || { n: '' }).n : '';
+    showSheet(b => {
+      b.append(mk('h3', null, g ? 'Edit catatan' : 'Tambah catatan'));
+      const q = mk('div', 'hint', ''); q.textContent = (g ? groupRecs(g).map(r => r.t).join(' ') : (c ? c.text : '')).slice(0, 140);
+      const ta = document.createElement('textarea'); ta.value = old; ta.placeholder = 'Tulis catatan…';
+      const ok = mk('button', 'sbtn pri', 'Simpan');
+      ok.onclick = () => {
+        const v = ta.value.trim();
+        if (g) setGroup(g, { n: v }); else if (c) addHL(c, cfg.hlColor, cfg.hlStyle, v);
+        closeSheet(); toast('Catatan tersimpan');
+      };
+      const no = mk('button', 'sbtn', 'Batal'); no.onclick = closeSheet;
+      b.append(q, ta, ok, no);
+      setTimeout(() => ta.focus(), 60);
+    }, true);
+  }
+  function openNotes() {
+    showSheet(b => {
+      b.append(mk('h3', null, 'Sorotan & catatan'));
+      const seen = new Map();
+      R.hl.slice().sort((a, c) => a.k - c.k || a.s - c.s).forEach(r => { if (!seen.has(r.g)) seen.set(r.g, []); seen.get(r.g).push(r); });
+      if (!seen.size) b.append(mk('p', 'hint', 'Belum ada. Tahan lalu geser teks untuk menyorot, memberi catatan, atau menerjemahkan.'));
+      const all = [];
+      seen.forEach((rs, g) => {
+        const f = rs[0], col = colOf(f.c), note = (rs.find(r => r.n) || {}).n || '';
+        const row = mk('div', 'nrow', '<span class="dot"></span><div class="bd"><div class="q"></div></div>');
+        row.style.setProperty('--c', col);
+        row.querySelector('.q').textContent = rs.map(r => r.t).join(' ');
+        const bd = row.querySelector('.bd');
+        if (note) { const n = mk('div', 'nn'); n.textContent = note; bd.append(n); }
+        const pp = mk('div', 'pp'); pp.textContent = 'Hlm ' + ((f.p || 0) + 1); bd.append(pp);
+        const d = mk('button', 'mv', svg(ICON.trash)); d.style.cssText = 'background:#2a303c;border:0;color:#fff;border-radius:8px;width:34px;height:34px;padding:0;flex:none';
+        d.querySelector('svg').style.cssText = 'width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block;margin:auto';
+        d.onclick = ev => { ev.stopPropagation(); delGroup(g); openNotes(); };
+        row.append(d);
+        row.onclick = () => { closeSheet(); setMenu(false); if (f.ok !== false) scrollFlowToIdx(f.k); else toast('Teks tidak ditemukan lagi'); };
+        b.append(row);
+        all.push((note ? '“' + rs.map(r => r.t).join(' ') + '”\n' + note : rs.map(r => r.t).join(' ')) + ' (hlm ' + ((f.p || 0) + 1) + ')');
+      });
+      if (all.length) { const cp = mk('button', 'sbtn', svg(ICON.copy) + '<span>Salin semua</span>'); cp.onclick = () => copyText(all.join('\n\n')); b.append(cp); }
+      const cl = mk('button', 'sbtn', svg(ICON.tune) + '<span>Atur warna sorotan</span>'); cl.onclick = () => openColors(); b.append(cl);
+    });
+  }
+
+  // ---- pengaturan warna sorotan ----
+  function openColors(slot) {
+    slot = slot || 0;
+    showSheet(b => {
+      const P = pal().slice(); let hsl = hexToHsl(P[slot]);
+      b.append(mk('h3', null, 'Warna sorotan'));
+      const sw = mk('div', 'cp-sw');
+      P.forEach((c, i) => { const x = mk('button', i === slot ? 'on' : ''); x.style.setProperty('--c', c); x.onclick = () => openColors(i); sw.append(x); });
+      const prev = mk('div', 'cp-prev'); prev.innerHTML = 'Contoh teks <span class="hl s0" id="cpHl">yang disorot</span> di sini.';
+      const mkRange = (label, min, max, val, cls) => {
+        const r = mk('div', 'cp-row', '<span></span>'); r.firstChild.textContent = label;
+        const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.value = val; if (cls) i.className = cls;
+        const v = mk('span', 'v', String(val)); r.append(i, v); return { r, i, v };
+      };
+      const H = mkRange('Rona', 0, 360, hsl[0], 'hue'), S = mkRange('Pekat', 0, 100, hsl[1]), L = mkRange('Terang', 10, 90, Math.max(10, Math.min(90, hsl[2])));
+      const A = mkRange('Intensitas', 15, 100, cfg.hlAlpha || 50);
+      const hr = mk('div', 'cp-row', '<span>Kode hex</span>'), hx = document.createElement('input'); hx.type = 'text'; hx.maxLength = 7; hr.append(hx);
+      const paint = from => {
+        const c = hslToHex(+H.i.value, +S.i.value, +L.i.value);
+        P[slot] = c; cfg.hlPal = P.slice(); saveCfg();
+        sw.children[slot].style.setProperty('--c', c);
+        const hl = prev.querySelector('#cpHl'); hl.style.setProperty('--hb', c + alphaHex()); hl.style.setProperty('--hc', c);
+        if (from !== 'hex') hx.value = c;
+        H.v.textContent = H.i.value; S.v.textContent = S.i.value; L.v.textContent = L.i.value; A.v.textContent = A.i.value;
+      };
+      [H, S, L].forEach(o => o.i.oninput = () => paint());
+      A.i.oninput = () => { cfg.hlAlpha = +A.i.value; saveCfg(); paint(); };
+      A.i.onchange = () => rerender(R.hl.map(r => r.k));
+      hx.oninput = () => {
+        let v = hx.value.trim(); if (v && v[0] !== '#') v = '#' + v;
+        if (hex6(v)) { const q = hexToHsl(v); H.i.value = q[0]; S.i.value = q[1]; L.i.value = Math.max(10, Math.min(90, q[2])); paint('hex'); P[slot] = v.toLowerCase(); cfg.hlPal = P.slice(); saveCfg(); sw.children[slot].style.setProperty('--c', v); }
+      };
+      const rs = mk('button', 'sbtn', 'Kembalikan warna bawaan');
+      rs.onclick = () => { cfg.hlPal = HLC.map(c => c[0]); cfg.hlAlpha = 50; saveCfg(); rerender(R.hl.map(r => r.k)); openColors(slot); };
+      const ok = mk('button', 'sbtn pri', 'Selesai'); ok.onclick = () => { closeSheet(); rerender(R.hl.map(r => r.k)); };
+      b.append(sw, prev, H.r, S.r, L.r, hr, A.r, rs, ok);
+      paint();
+    });
+  }
+
+  renderFBar();
+  loadUserFonts();
+
+  // ---- ekspor halaman komik jadi PDF ----
+  async function pageForPdf(p) {
+    const bytes = p.bytes || await p.load();
+    const ji = bytes[0] === 0xff ? jpegInfo(bytes) : null;
+    if (ji && ji.bits === 8 && (ji.comp === 1 || ji.comp === 3)) return { w: ji.w, h: ji.h, comp: ji.comp, bytes };
+    const bmp = await createImageBitmap(new Blob([bytes], { type: p.type }));   // PNG/WebP/dll: gambar ulang jadi JPEG
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    const out = new Uint8Array(await blob.arrayBuffer());
+    c.width = c.height = 0;
+    const info = jpegInfo(out);
+    return { w: info.w, h: info.h, comp: 3, bytes: out };
+  }
+  let saveWait = null;
+  window.saveReady = ok => { if (saveWait) { const f = saveWait; saveWait = null; f(ok); } };
+  async function saveBlob(blob, name) {
+    if (!window.Android || typeof Android.saveBegin !== 'function') {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); return;
+    }
+    const ok = await new Promise(res => { saveWait = res; Android.saveBegin(name); });
+    if (!ok) { toast('Dibatalkan'); return; }
+    const CH = 512 * 1024;
+    for (let o = 0; o < blob.size; o += CH) {
+      const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob.slice(o, o + CH)); });
+      if (Android.saveChunk(b64) !== true) { Android.saveEnd(); throw new Error('gagal menulis file'); }
+      if (((o / CH) | 0) % 8 === 0) toast('Menyimpan… ' + Math.round(o / blob.size * 100) + '%');
+    }
+    toast(Android.saveEnd() === true ? ((name.match(/\.(\w+)$/) || [, 'File'])[1].toUpperCase() + ' tersimpan') : 'Gagal menyimpan');
+  }
+  let exporting = false;
+  async function exportPdf() {
+    if (exporting || R.pdf || !R.pages.length) return;
+    exporting = true;
+    try {
+      const imgs = [];
+      for (let i = 0; i < R.pages.length; i++) { toast('Menyusun PDF ' + (i + 1) + ' / ' + R.pages.length); imgs.push(await pageForPdf(R.pages[i])); }
+      const name = (R.title || 'komik').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) + '.pdf';
+      await saveBlob(buildPdf(imgs), name);
+    } catch (e) { toast('Gagal membuat PDF: ' + (e.message || e)); }
+    finally { exporting = false; }
+  }
+  $('pdfBtn').onclick = exportPdf;
+
+  // ================= Potong halaman PDF & ubah ke EPUB =================
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  // ZIP tanpa kompresi (cukup untuk EPUB; "mimetype" harus pertama & tidak dikompresi)
+  function zipStore(files) {
+    const te = new TextEncoder(), parts = [], cen = []; let off = 0;
+    const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+    files.forEach(f => {
+      const nm = te.encode(f.name), data = typeof f.data === 'string' ? te.encode(f.data) : f.data, crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nm, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+      cen.push(new Uint8Array(ch.buffer), nm);
+      off += 30 + nm.length + data.length;
+    });
+    const csize = cen.reduce((a, u) => a + u.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/epub+zip' });
+  }
+  const xmlSafe = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
+  const xe = t => escHtml(xmlSafe(t)).replace(/"/g, '&quot;');
+  function buildEpub(title, chapters, images) {
+    const uid = 'urn:uuid:' + (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => (Math.random() * 16 | 0).toString(16)));
+    const XH = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="id" xml:lang="id">\n';
+    const files = [{ name: 'mimetype', data: 'application/epub+zip' },
+      { name: 'META-INF/container.xml', data: '<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
+      { name: 'OEBPS/style.css', data: 'body{line-height:1.6;margin:0 4%}h2{font-size:1.3em;margin:1.4em 0 .6em;line-height:1.3}p{margin:0 0 .8em;text-align:justify}p.g{margin-top:1.6em}img{max-width:100%;height:auto}div.im{text-align:center;margin:0}' }];
+    chapters.forEach((c, k) => files.push({ name: 'OEBPS/c' + String(k + 1).padStart(3, '0') + '.xhtml', data: XH + '<head><meta charset="utf-8"/><title>' + xe(c.title) + '</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body>\n' + c.html + '\n</body></html>' }));
+    images.forEach(im => files.push({ name: 'OEBPS/' + im.name, data: im.bytes }));
+    const id = k => 'c' + String(k + 1).padStart(3, '0');
+    files.push({ name: 'OEBPS/nav.xhtml', data: XH + '<head><meta charset="utf-8"/><title>Daftar isi</title></head>\n<body><nav epub:type="toc" id="toc"><h1>Daftar isi</h1><ol>' + chapters.map((c, k) => '<li><a href="' + id(k) + '.xhtml">' + xe(c.title) + '</a></li>').join('') + '</ol></nav></body></html>' });
+    files.push({ name: 'OEBPS/toc.ncx', data: '<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="' + uid + '"/></head><docTitle><text>' + xe(title) + '</text></docTitle><navMap>' + chapters.map((c, k) => '<navPoint id="n' + (k + 1) + '" playOrder="' + (k + 1) + '"><navLabel><text>' + xe(c.title) + '</text></navLabel><content src="' + id(k) + '.xhtml"/></navPoint>').join('') + '</navMap></ncx>' });
+    files.push({ name: 'OEBPS/content.opf', data: '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bid" xml:lang="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">' + uid + '</dc:identifier><dc:title>' + xe(title) + '</dc:title><dc:language>id</dc:language><meta property="dcterms:modified">' + new Date().toISOString().replace(/\.\d+Z$/, 'Z') + '</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="style.css" media-type="text/css"/>' +
+      chapters.map((c, k) => '<item id="' + id(k) + '" href="' + id(k) + '.xhtml" media-type="application/xhtml+xml"/>').join('') +
+      images.map((im, k) => '<item id="i' + (k + 1) + '" href="' + im.name + '" media-type="' + im.type + '"/>').join('') +
+      '</manifest><spine toc="ncx">' + chapters.map((c, k) => '<itemref idref="' + id(k) + '"/>').join('') + '</spine></package>' });
+    return zipStore(files);
+  }
+  // teks PDF -> bab (dipecah di judul; bab terlalu panjang dipecah lagi)
+  function chaptersFromParas(paras, fallbackTitle) {
+    const out = []; let cur = null;
+    const open = t => { cur = { title: t || ('Bagian ' + (out.length + 1)), html: '', body: 0, n: 0 }; out.push(cur); };
+    paras.forEach(q => {
+      const t = xmlSafe(q.t).trim(); if (!t) return;
+      if (!cur || (q.h && cur.body > 0) || cur.n >= 350) open(q.h ? t : (cur ? '' : fallbackTitle));
+      if (q.h) { cur.html += '<h2>' + escHtml(t) + '</h2>\n'; if (cur.body === 0 && /^Bagian \d+$/.test(cur.title)) cur.title = t.slice(0, 120); }
+      else { cur.html += '<p' + (q.g ? ' class="g"' : '') + '>' + escHtml(t) + '</p>\n'; cur.body++; }
+      cur.n++;
+    });
+    return out;
+  }
+  async function parasOfPdf(onProg) {
+    if (R.flow && R.paras && R.paras.length) return R.paras;
+    const data = await idbGet(R.id);
+    if (data && data.v === CACHE_V && data.paras) return data.paras;
+    const paras = await extractFlow(flowToken, onProg);
+    if (paras) idbSet(R.id, { v: CACHE_V, paras });
+    return paras;
+  }
+  const safeName = t => (t || 'komik').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  async function cutExport(kind, a, b) {   // a..b = nomor halaman (mulai 1)
+    if (exporting || !R.pdf) return;
+    exporting = true;
+    const part = (a === 1 && b === R.pages.length) ? '' : ' hal ' + a + '-' + b;
+    try {
+      if (kind === 'pdf') {
+        const imgs = [];
+        for (let i = a - 1; i < b; i++) { toast('Menyusun PDF ' + (i - a + 2) + ' / ' + (b - a + 1)); imgs.push(await pageForPdf(R.pages[i])); }
+        await saveBlob(buildPdf(imgs), safeName(R.title) + part + '.pdf');
+      } else {
+        toast('Menyiapkan teks…');
+        const all = await parasOfPdf((d, n) => { if (d % 4 === 0 || d === n) toast('Membaca teks ' + d + ' / ' + n); });
+        const paras = (all || []).filter(q => q.p >= a - 1 && q.p <= b - 1);
+        const chars = paras.reduce((x, q) => x + q.t.length, 0);
+        let chapters, images = [];
+        if (chars >= 40 * Math.max(1, Math.min(b - a + 1, 10))) chapters = chaptersFromParas(paras, safeName(R.title));
+        else {   // PDF hasil scan / tanpa teks: tiap halaman dimasukkan sebagai gambar
+          chapters = [];
+          for (let i = a - 1; i < b; i++) {
+            toast('Mengambil halaman ' + (i - a + 2) + ' / ' + (b - a + 1));
+            const pg = R.pages[i], bytes = pg.bytes || await pg.load(), nm = 'images/p' + String(i + 1).padStart(4, '0') + '.jpg';
+            images.push({ name: nm, bytes, type: 'image/jpeg' });
+            chapters.push({ title: 'Halaman ' + (i + 1), html: '<div class="im"><img src="' + nm + '" alt="Halaman ' + (i + 1) + '"/></div>' });
+          }
+          toast('PDF tanpa teks: halaman dimasukkan sebagai gambar');
+        }
+        if (!chapters.length) throw new Error('tidak ada isi pada halaman itu');
+        toast('Menyusun EPUB…');
+        await saveBlob(buildEpub(safeName(R.title) + part, chapters, images), safeName(R.title) + part + '.epub');
+      }
+    } catch (e) { toast('Gagal: ' + (e.message || e)); }
+    finally { exporting = false; }
+  }
+  function openCutSheet() {
+    if (!R.pdf) return;
+    const N = R.pages.length, cur = R.i + 1;
+    let a = 1, b = N;
+    const cl = (v, d) => Math.max(1, Math.min(N, Math.round(+v) || d));
+    showSheet(bx => {
+      bx.append(mk('h3', null, 'Potong & ekspor PDF'));
+      const chips = mk('div', 'chips');
+      const rng = mk('div', 'rng', '<label>Dari halaman<input type="number" inputmode="numeric" min="1" max="' + N + '" id="cutA"></label><label>Sampai halaman<input type="number" inputmode="numeric" min="1" max="' + N + '" id="cutB"></label>');
+      const info = mk('div', 'cutinfo');
+      const A = rng.querySelector('#cutA'), B = rng.querySelector('#cutB');
+      const upd = () => { A.value = a; B.value = b; const k = Math.max(0, b - a + 1); info.textContent = k + ' dari ' + N + ' halaman dipilih'; };
+      [['Semua', () => { a = 1; b = N; }], ['Dari halaman ini', () => { a = cur; b = N; }], ['Sampai halaman ini', () => { a = 1; b = cur; }], ['Halaman ini saja', () => { a = b = cur; }]].forEach(([t, f]) => {
+        const c = mk('button', null, t); c.onclick = () => { f(); upd(); }; chips.append(c);
+      });
+      A.onchange = () => { a = cl(A.value, 1); if (a > b) b = a; upd(); };
+      B.onchange = () => { b = cl(B.value, N); if (b < a) a = b; upd(); };
+      upd();
+      bx.append(chips, rng, info);
+      const go = (kind) => { a = cl(A.value, 1); b = cl(B.value, N); if (a > b) { const t = a; a = b; b = t; } closeSheet(); cutExport(kind, a, b); };
+      const r1 = rowItem(ICON.save, 'Simpan potongan sebagai PDF'); r1.onclick = () => go('pdf');
+      const r2 = rowItem(ICON.text, 'Ubah jadi EPUB'); r2.onclick = () => go('epub');
+      bx.append(r1, r2);
+      bx.append(mk('div', 'hint', 'Potongan PDF berisi gambar halaman (teks tidak bisa dipilih). EPUB dibuat dari teks PDF, dipecah per bab; kalau PDF hasil scan, halamannya dimasukkan sebagai gambar.'));
+    });
+  }
+  $('cutBtn').onclick = openCutSheet;
+
+  // ---- hapus halaman (gambar) satu per satu ----
+  // Halaman hanya disembunyikan dari buku ini (file asli tidak diubah) dan bisa dipulihkan.
+  function canDelete() { return !R.pdf && !R.epub && !!R.all && R.pages.length > 0; }
+  function afterPagesChanged(keepOi, firstBefore) {
+    R.urls.forEach(u => URL.revokeObjectURL(u)); R.urls.clear(); R.loading.clear(); R.token++;
+    let i = R.pages.findIndex(pp => pp.oi >= keepOi);
+    if (i < 0) i = R.pages.length - 1;
+    R.i = Math.max(0, i);
+    if (R.pages[0] !== firstBefore) { try { localStorage.removeItem('thumb:' + R.id); } catch {} makeThumb(); }
+    showPagesMode(R.i); saveProgress();
+  }
+  // --- gambar kecil untuk kotak-kotak (dimuat bertahap agar ringan) ---
+  const smallCache = new Map(); let smallBook = '';
+  async function smallOf(pp) {
+    const key = R.id + '|' + pp.oi;
+    if (smallBook !== R.id) { smallCache.clear(); smallBook = R.id; }
+    if (smallCache.has(key)) return smallCache.get(key);
+    const bytes = pp.bytes || await pp.load();
+    const blob = new Blob([bytes], { type: pp.type });
+    const c = document.createElement('canvas'); let data = '';
+    try {
+      const bm = await createImageBitmap(blob, { resizeWidth: 150, resizeQuality: 'low' });
+      c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); if (bm.close) bm.close();
+    } catch {
+      const u = URL.createObjectURL(blob), im = new Image(); im.src = u; await im.decode();
+      const k = 150 / im.naturalWidth; c.width = 150; c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    }
+    data = c.toDataURL('image/jpeg', 0.6);
+    smallCache.set(key, data); return data;
+  }
+  function applyDelete(set) {
+    const cur = R.pages[R.i], first = R.pages[0];
+    store.set('del:' + R.id, store.get('del:' + R.id, []).concat(Array.from(set)));
+    R.pages = R.pages.filter(pp => !set.has(pp.oi));
+    closeSheet(); afterPagesChanged(cur ? cur.oi : 0, first); toast(set.size + ' halaman dihapus');
+  }
+  function applyRestore(set) {
+    const cur = R.pages[R.i], first = R.pages[0];
+    const gone = store.get('del:' + R.id, []).filter(o => !set.has(o));
+    store.set('del:' + R.id, gone);
+    R.pages = R.all.filter(pp => !gone.includes(pp.oi));
+    closeSheet(); afterPagesChanged(cur ? cur.oi : 0, first); toast(set.size + ' halaman dipulihkan');
+  }
+  function openDeleteSheet() {
+    if (!canDelete()) return;
+    let tab = 'del', jobs = 0, io2 = null;
+    const selDel = new Set([R.pages[R.i].oi]), selRes = new Set();
+    showSheet(box => {
+      const tabs = mk('div', 'pm-tabs'), tDel = mk('button', 'pm-tab'), tRes = mk('button', 'pm-tab');
+      tabs.append(tDel, tRes);
+      const hint = mk('div', 'hint'), grid = mk('div', 'pm-grid'), bar = mk('div', 'pm-bar');
+      const lk = mk('button', 'lk'), bt = mk('div', 'bt'), no = mk('button', null, 'Batal'), go = mk('button', 'go');
+      bt.append(no, go); bar.append(lk, bt);
+      box.append(tabs, hint, grid, bar);
+      no.onclick = closeSheet;
+
+      const goneNow = () => store.get('del:' + R.id, []);
+      const list = () => tab === 'del' ? R.pages : R.all.filter(pp => goneNow().includes(pp.oi));
+      const sel = () => tab === 'del' ? selDel : selRes;
+
+      function pump() {                       // muat gambar kecil, maksimal 2 sekaligus
+        if (jobs >= 2) return;
+        const next = grid.querySelector('.pm-c[data-want="1"]');
+        if (!next) return;
+        next.dataset.want = '0'; jobs++;
+        const pp = R.all[+next.dataset.oi];
+        smallOf(pp).then(d => { next.querySelector('img').src = d; }).catch(() => {}).then(() => { jobs--; pump(); });
+        pump();
+      }
+      function paintBar() {
+        const n = sel().size, tot = list().length;
+        tDel.textContent = 'Halaman (' + R.pages.length + ')';
+        tRes.textContent = 'Dihapus (' + (R.all.length - R.pages.length) + ')';
+        tDel.classList.toggle('on', tab === 'del'); tRes.classList.toggle('on', tab === 'res');
+        lk.textContent = n >= tot && tot > 0 ? 'Kosongkan pilihan' : 'Pilih semua';
+        lk.style.visibility = tot ? '' : 'hidden';
+        if (tab === 'del') {
+          go.className = 'go'; go.textContent = 'Hapus (' + n + ')';
+          go.disabled = n === 0 || n >= R.pages.length;
+          hint.textContent = n >= R.pages.length ? 'Sisakan minimal 1 halaman.' : 'Ketuk gambar untuk memilih. File aslinya tidak diubah.';
+        } else {
+          go.className = 'go res'; go.textContent = 'Pulihkan (' + n + ')';
+          go.disabled = n === 0;
+          hint.textContent = tot ? 'Ketuk gambar yang ingin dikembalikan.' : '';
+        }
+      }
+      function build() {
+        grid.innerHTML = ''; grid.className = 'pm-grid' + (tab === 'res' ? ' res' : '');
+        if (io2) io2.disconnect();
+        const items = list();
+        if (!items.length) { grid.append(mk('div', 'pm-empty', 'Belum ada halaman yang dihapus.')); grid.style.display = 'block'; paintBar(); return; }
+        grid.style.display = '';
+        io2 = new IntersectionObserver(es => es.forEach(en => {
+          if (en.isIntersecting) { io2.unobserve(en.target); en.target.dataset.want = '1'; pump(); }
+        }), { root: sbox, rootMargin: '300px 0px' });
+        items.forEach((pp, k) => {
+          const c = mk('div', 'pm-c' + (sel().has(pp.oi) ? ' on' : ''), '<img alt=""><span class="n">' + (tab === 'del' ? k + 1 : pp.oi + 1) + '</span><span class="ck">✓</span>');
+          c.dataset.oi = pp.oi;
+          const cached = smallCache.get(R.id + '|' + pp.oi);
+          if (cached) c.querySelector('img').src = cached; else io2.observe(c);
+          c.onclick = () => { const S = sel(); if (S.has(pp.oi)) S.delete(pp.oi); else S.add(pp.oi); c.classList.toggle('on', S.has(pp.oi)); paintBar(); };
+          grid.append(c);
+        });
+        paintBar();
+        if (tab === 'del') { const cur = grid.querySelector('.pm-c.on'); if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center' }), 30); }
+      }
+      tDel.onclick = () => { tab = 'del'; build(); };
+      tRes.onclick = () => { tab = 'res'; build(); };
+      lk.onclick = () => { const S = sel(); const items = list(); if (S.size >= items.length) S.clear(); else items.forEach(pp => S.add(pp.oi)); build(); };
+      go.onclick = () => { if (tab === 'del') applyDelete(new Set(selDel)); else applyRestore(new Set(selRes)); };
+      build();
+    });
+  }
+  $('delBtn').onclick = openDeleteSheet;
+
+  // ---- kontrol ----
+  setIcon('backBtn', ICON.back, 'Tutup');
+  setIcon('quitBtn', ICON.power, 'Keluar');
+  $('backBtn').onclick = closeReader;
+  $('quitBtn').onclick = () => { writeProgress(); native('exitApp'); };
+  if (!window.Android) $('quitBtn').style.display = 'none';
+  $('seek').oninput = e => { const i = +e.target.value - 1; R.i = i; updateLabels(); };
+  $('seek').onchange = e => showPage(+e.target.value - 1, 'top');
+  $('modeBtn').onclick = () => {
+    cfg.mode = cfg.mode === 'page' ? 'web' : 'page'; saveCfg();
+    stage.classList.toggle('web', cfg.mode === 'web');
+    if (cfg.mode === 'web') { buildStrip(); updateLabels(); requestAnimationFrame(() => scrollToPage(R.i)); }
+    else { strip.innerHTML = ''; showPage(R.i, 'top'); }
+    updateLabels();
+    toast(cfg.mode === 'page' ? 'Mode halaman' : 'Mode webtoon (gulir ke bawah)');
+  };
+  $('fitBtn').onclick = () => { cfg.fit = cfg.fit === 'contain' ? 'width' : 'contain'; saveCfg(); updateLabels(); layout(false); if (R.dh > R.H) { R.y = 0; apply(); } toast(cfg.fit === 'contain' ? 'Muat layar' : 'Muat lebar'); };
+  $('dirBtn').onclick = () => { cfg.rtl = !cfg.rtl; saveCfg(); updateLabels(); toast(cfg.rtl ? 'Mode manga: ketuk kiri = maju' : 'Mode normal: ketuk kanan = maju'); };
+  window.addEventListener('resize', () => { if (reader.style.display === 'block' && cfg.mode === 'page') layout(true); });
+
+  // ---- gestur (mode halaman) ----
+  const ptrs = new Map();
+  let g = null, lastTap = { t: 0, x: 0, y: 0 }, menuTimer;
+  const dist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  const mid = () => { const a = [...ptrs.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; };
+
+  stage.addEventListener('pointerdown', e => {
+    if (cfg.mode === 'web') { g = { x0: e.clientX, y0: e.clientY, t0: Date.now(), moved: false, web: true }; return; }
+    stage.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) g = { x0: e.clientX, y0: e.clientY, t0: Date.now(), px: R.x, py: R.y, moved: false, pinch: false };
+    else if (ptrs.size === 2) {
+      const m = mid(), w = R.dw * R.s, h = R.dh * R.s;
+      g = { pinch: true, d0: dist(), s0: R.s, lx: (m.x - R.x) / w, ly: (m.y - R.y) / h, moved: true };
+    }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!g) return;
+    if (g.web) { if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 10) g.moved = true; return; }
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.pinch && ptrs.size >= 2) {
+      const m = mid();
+      R.s = Math.max(1, Math.min(5, g.s0 * dist() / g.d0));
+      R.x = m.x - g.lx * R.dw * R.s; R.y = m.y - g.ly * R.dh * R.s;
+      clampPos(); apply(); return;
+    }
+    if (ptrs.size === 1 && !g.pinch) {
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (Math.hypot(dx, dy) > 10) g.moved = true;
+      if (g.moved && (R.s > 1.01 || R.dh * R.s > R.H + 2 || R.dw * R.s > R.W + 2)) {
+        R.x = g.px + dx; R.y = g.py + dy; clampPos(); apply();
+      }
+    }
+  });
+  const endPtr = e => {
+    if (!g) return;
+    if (g.web) {
+      const wasTap = !g.moved && Date.now() - g.t0 < 400;
+      const x = e.clientX; g = null;
+      if (wasTap) tapAt(x, e.clientY);
+      return;
+    }
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (g.pinch) { if (ptrs.size === 0) g = null; else if (ptrs.size === 1) { const p = [...ptrs.values()][0]; g = { x0: p.x, y0: p.y, t0: Date.now(), px: R.x, py: R.y, moved: true, pinch: false }; } return; }
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0, dt = Date.now() - g.t0;
+    const gg = g; g = null;
+    if (!gg.moved && dt < 400) { tapAt(e.clientX, e.clientY); return; }
+    // geser horizontal untuk pindah halaman (hanya jika tidak sedang memperbesar melebihi lebar)
+    if (R.dw * R.s <= R.W + 2 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const forward = cfg.rtl ? dx > 0 : dx < 0;
+      step(forward ? 1 : -1);
+    }
+  };
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) g = null; });
+
+  function tapAt(x, y) {
+    if (reader.classList.contains('menu')) { setMenu(false); return; }
+    const W = stage.clientWidth, f = x / W;
+    const now = Date.now();
+    const dbl = cfg.mode === 'page' && now - lastTap.t < 300 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
+    lastTap = { t: now, x, y };
+    if (dbl) {
+      clearTimeout(menuTimer);
+      if (R.s > 1.05) { R.s = 1; clampPos(); apply(); }
+      else {
+        const w0 = R.dw * R.s, h0 = R.dh * R.s, lx = (x - R.x) / w0, ly = (y - R.y) / h0;
+        R.s = 2.5; R.x = x - lx * R.dw * R.s; R.y = y - ly * R.dh * R.s; clampPos(); apply();
+      }
+      return;
+    }
+    const zoomed = cfg.mode === 'page' && R.s > 1.05;
+    if (f < 0.3 && !zoomed) step(cfg.rtl ? 1 : -1);
+    else if (f > 0.7 && !zoomed) step(cfg.rtl ? -1 : 1);
+    else { clearTimeout(menuTimer); menuTimer = setTimeout(() => { if (Date.now() - lastTap.t >= 280) setMenu(true); }, 300); }
+  }
+
+  window.addEventListener('keydown', e => {
+    if (reader.style.display !== 'block') return;
+    const k = e.key;
+    if (k === 'ArrowRight') step(cfg.rtl ? -1 : 1);
+    else if (k === 'ArrowLeft') step(cfg.rtl ? 1 : -1);
+    else if (k === 'ArrowDown' || k === ' ' || k === 'PageDown') { e.preventDefault(); step(1); }
+    else if (k === 'ArrowUp' || k === 'PageUp') step(-1);
+    else if (k === 'Escape') window.handleBack();
+    else if (k === 'm') setMenu(!reader.classList.contains('menu'));
+  });
+
+  // ---- beranda ----
+  function renderHistory() {
+    const h = store.get('hist', []);
+    $('histWrap').style.display = h.length ? '' : 'none';
+    $('hist').innerHTML = '';
+    h.forEach(x => {
+      const d = document.createElement('div'); d.className = 'hist';
+      const th = genArt(x.id, cleanTitle(x.title));
+      const pct = Math.round(((x.page + 1) / x.total) * 100);
+      d.innerHTML = '<div class="th">' + (th ? '<img alt="" src="' + th + '">' : '<div class="ph"></div>') +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="rm">Hapus</div></div><div class="t"></div>';
+      d.querySelector('.t').textContent = cleanTitle(x.title);
+      const ph = d.querySelector('.ph'); if (ph) ph.textContent = cleanTitle(x.title);
+      let arm = 0;
+      d.onclick = () => { if (arm) { arm = 0; return; } if (d.classList.contains('arm')) removeHist([x.id]); else openHist(x); };
+      longPress(d, () => { arm = 1; d.classList.add('arm'); setTimeout(() => d.classList.remove('arm'), 3000); });
+      $('hist').appendChild(d);
+    });
+  }
+  // tahan lama (±0,5 dtk) untuk aksi tersembunyi; ketukan biasa tetap normal
+  function longPress(el, fn) {
+    let t, x0, y0;
+    const stop = () => clearTimeout(t);
+    el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; stop(); t = setTimeout(() => { try { navigator.vibrate && navigator.vibrate(15); } catch {} fn(); }, 500); });
+    el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, stop));
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  function openHist(x) {
+    if (native('openRecent', x.id) === true) return;
+    toast2('File ini belum bisa dibuka langsung. Buka sekali lewat “Buka file” atau Pustaka; setelah itu riwayat bisa diketuk langsung dan bacaan lanjut dari halaman ' + (x.page + 1) + '.');
+  }
+  function removeHist(ids) {
+    const gone = new Set(ids);
+    store.set('hist', store.get('hist', []).filter(x => !gone.has(x.id)));
+    ids.forEach(forgetItem);
+    renderHistory();
+  }
+  // tombol yang butuh dua ketukan supaya tidak terpencet
+  function twoTap(btn, armedText, fn) {
+    const orig = btn.textContent; let t;
+    btn.onclick = () => {
+      if (btn.dataset.arm) { clearTimeout(t); delete btn.dataset.arm; btn.textContent = orig; fn(); }
+      else { btn.dataset.arm = '1'; btn.textContent = armedText; t = setTimeout(() => { delete btn.dataset.arm; btn.textContent = orig; }, 3000); }
+    };
+  }
+  twoTap($('clrAll'), 'Ketuk lagi untuk hapus', () => removeHist(store.get('hist', []).map(x => x.id)));
+  const toast2 = m => { $('err').style.color = 'var(--muted)'; $('err').textContent = m; setTimeout(() => { $('err').textContent = ''; $('err').style.color = ''; }, 4000); };
+
+
+  // ---- bintang & ulasan (disimpan per buku: nama:ukuran) ----
+  const cleanTitle = t => String(t || '').replace(/^_?OceanofPDF\.com_/i, '').replace(/_/g, ' ');
+  const revKey = id => String(id || '').slice(String(id || '').indexOf(':') + 1);
+  const getRv = k => (store.get('rv', {}) || {})[k] || null;
+  function setRv(k, v) {
+    const all = store.get('rv', {}) || {};
+    if (v && (v.r || (v.t && v.t.trim()))) all[k] = v; else delete all[k];
+    store.set('rv', all);
+  }
+  function updateRevBtn() {
+    const b = $('revBtn'); if (!b) return;
+    const v = getRv(revKey(R.id)), r = v ? v.r : 0;
+    b.innerHTML = svg(ICON.star) + (r ? '<span>' + r + '</span>' : '');
+    b.querySelector('svg').style.fill = r ? '#f5b301' : 'none';
+    b.querySelector('svg').style.stroke = r ? '#f5b301' : 'currentColor';
+  }
+  let rvState = null;
+  function paintRvStars() {
+    const box = $('rvs'); box.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button'); b.textContent = '★'; if (i <= rvState.r) b.className = 'on';
+      b.onclick = () => { rvState.r = rvState.r === i ? 0 : i; paintRvStars(); };
+      box.append(b);
+    }
+  }
+  function openReview(key, title, onRemove) {
+    const v = getRv(key) || { r: 0, t: '' };
+    rvState = { key, r: v.r || 0 };
+    const rm = $('rvRm'); rm.style.display = onRemove ? '' : 'none'; rm.textContent = 'Keluarkan dari pustaka'; delete rm.dataset.arm;
+    rm.onclick = () => { if (rm.dataset.arm) { $('rvm').classList.remove('on'); onRemove(); } else { rm.dataset.arm = '1'; rm.textContent = 'Ketuk lagi untuk keluarkan'; } };
+    $('rvm').querySelector('.rvt').textContent = title || 'Buku';
+    $('rvta').value = v.t || '';
+    paintRvStars();
+    $('rvm').classList.add('on');
+  }
+  $('rvCancel').onclick = () => $('rvm').classList.remove('on');
+  $('rvm').addEventListener('click', e => { if (e.target === $('rvm')) $('rvm').classList.remove('on'); });
+  $('rvSave').onclick = () => { setRv(rvState.key, { r: rvState.r, t: $('rvta').value.trim(), ts: Date.now() }); $('rvm').classList.remove('on'); renderLib(); updateRevBtn(); if (reader.style.display === 'block') toast('Tersimpan'); };
+  $('rvDel').onclick = () => { setRv(rvState.key, null); $('rvm').classList.remove('on'); renderLib(); updateRevBtn(); };
+  $('revBtn').onclick = () => openReview(revKey(R.id), cleanTitle(R.title));
+
+  // ---- pustaka: buku & folder dari HP ----
+  const hasNative = typeof window.Android !== 'undefined' && typeof Android.library === 'function';
+  const fmtSize = b => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  let scanning = 0;
+  const covPending = new Set();
+  let covObs = null;
+  function readLib() { try { return JSON.parse(native('library') || '{}'); } catch { return {}; } }
+  const covOf = k => { try { return localStorage.getItem('cov:' + k); } catch { return null; } };
+  function paintCover(k, data) {
+    document.querySelectorAll('.cv[data-k]').forEach(c => {
+      if (c.dataset.k !== k) return;
+      const im = c.querySelector('img'); if (data) { im.src = data; im.style.display = ''; c.querySelector('.bd').style.display = 'none'; c.querySelector('.ex').style.display = ''; }
+    });
+  }
+  window.coverReady = (k, data) => { covPending.delete(k); try { localStorage.setItem('cov:' + k, data || ''); } catch {} paintCover(k, data); };
+  function wantCover(el) {
+    const k = el.dataset.k;
+    paintCover(k, genArt(k + '|' + el.dataset.n, cleanTitle(String(el.dataset.n || '').replace(/\.[^.]+$/, ''))));
+  }
+  // ---- pemilih folder ----
+  try { localStorage.removeItem('pw'); localStorage.removeItem('hid'); } catch {}
+  let sel = (() => { try { return localStorage.getItem('libSel') || 'all'; } catch { return 'all'; } })();
+  const setSel = v => { sel = v; try { localStorage.setItem('libSel', v); } catch {} };
+  const fs = $('fs'), fbox = $('fbox');
+  const fsClose = () => fs.classList.remove('on');
+  fs.addEventListener('click', e => { if (e.target === fs) fsClose(); });
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const fbtn = (txt, cls, fn) => { const b = el('button', 'fbtn' + (cls ? ' ' + cls : ''), txt); b.onclick = fn; fbox.append(b); return b; };
+  const tap2 = (b, armed, fn) => { const o = b.textContent; let t; b.onclick = () => { if (b.dataset.a) { clearTimeout(t); fn(); } else { b.dataset.a = '1'; b.textContent = armed; t = setTimeout(() => { delete b.dataset.a; b.textContent = o; }, 3000); } }; };
+  function fsList() {
+    const L = readLib(), folders = L.folders || [];
+    fbox.innerHTML = ''; fbox.append(el('div', 'tt', 'Pilih folder'));
+    const row = (name, count, val, f) => {
+      const r = el('div', 'fr' + (sel === val ? ' on' : ''));
+      r.append(el('span', 'n', name), el('span', 'c', String(count)));
+      r.onclick = () => { setSel(val); fsClose(); renderLib(); };
+      if (f) { const m = el('button', 'mo', '⋯'); m.setAttribute('aria-label', 'Opsi folder'); m.onclick = e => { e.stopPropagation(); fsActions(f); }; r.append(m); }
+      fbox.append(r);
+    };
+    let all = (L.books || []).length; folders.forEach(f => { all += store.get('scan:' + f.u, []).length; });
+    row('Semua buku', all, 'all');
+    folders.forEach(f => row(f.n, store.get('scan:' + f.u, []).length, f.u, f));
+  }
+  function fsActions(f) {
+    fbox.innerHTML = ''; fbox.append(el('div', 'tt', f.n));
+    const rm = fbtn('Keluarkan folder dari pustaka', 'dng', null);
+    tap2(rm, 'Ketuk lagi untuk keluarkan', () => { native('removeEntry', 'folders', f.u); try { localStorage.removeItem('scan:' + f.u); } catch {} if (sel === f.u) setSel('all'); renderLib(); fsList(); });
+    fbtn('Kembali', 'sec', fsList);
+  }
+  function renderLib() {
+    if (!hasNative) return;
+    const L = readLib(), books = L.books || [], folders = L.folders || [];
+    $('addRow').style.display = '';
+    $('libWrap').style.display = (books.length || folders.length) ? '' : 'none';
+    if (sel !== 'all' && !folders.some(f => f.u === sel)) setSel('all');
+    const cur = folders.find(f => f.u === sel);
+    $('folderBtn').innerHTML = '<span></span><i>▾</i>';
+    $('folderBtn').firstChild.textContent = cur ? cur.n : 'Semua buku';
+    const q = $('libQ').value.trim().toLowerCase(), sortBy = $('libSort').value;
+    let items = [];
+    const pushF = (f, named) => store.get('scan:' + f.u, []).forEach(b => items.push({ u: b.u, n: b.n, s: b.s, src: named ? f.n + (b.r ? ' / ' + b.r : '') : (b.r || ''), own: false }));
+    if (cur) pushF(cur, false);
+    else { items = books.map(b => ({ u: b.u, n: b.n, s: b.s, src: '', own: true })); folders.forEach(f => pushF(f, folders.length > 1)); }
+    const seen = new Set(); items = items.filter(b => !seen.has(b.u) && seen.add(b.u));
+    items.forEach(b => { b.k = b.n + ':' + b.s; b.rv = getRv(b.k); });
+    if (q) items = items.filter(b => b.n.toLowerCase().includes(q) || b.src.toLowerCase().includes(q) || (b.rv && b.rv.t && b.rv.t.toLowerCase().includes(q)));
+    items.sort((a, b) => sortBy === 'star' ? ((b.rv ? b.rv.r : 0) - (a.rv ? a.rv.r : 0)) || natural(a.n, b.n) : natural(a.n, b.n));
+    const box = $('lib'); box.innerHTML = '';
+    if (covObs) covObs.disconnect();
+    covObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { covObs.unobserve(e.target); wantCover(e.target); } }), { root: $('lib'), rootMargin: '300px' }) : null;
+    if (!items.length) { const p = document.createElement('div'); p.className = 'note'; p.textContent = scanning ? 'Memindai folder…' : (q ? 'Tidak ada yang cocok.' : 'Belum ada buku.'); box.append(p); }
+    items.slice(0, 300).forEach(b => {
+      const ext = (b.n.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+      const kind = ext === 'pdf' ? 'pdf' : ext === 'epub' ? 'epb' : (ext === 'cbz' || ext === 'zip') ? 'cbz' : /^(html?|xhtml|txt|text|md|markdown)$/.test(ext) ? 'art' : 'mht';
+      const lab = ext === 'mhtml' || ext === 'mht' ? 'MHT' : ext.toUpperCase();
+      const d = document.createElement('div'); d.className = 'book';
+      d.innerHTML = '<div class="cv"><img alt="" style="display:none"><div class="bd ' + kind + '"></div><span class="ex" style="display:none"></span></div><div class="gr2"><div class="t"></div><div class="m"></div></div><button class="mo" aria-label="Bintang, ulasan, opsi">⋯</button>';
+      const cv = d.querySelector('.cv'); cv.dataset.k = b.k; cv.dataset.u = b.u; cv.dataset.n = b.n;
+      cv.querySelector('.bd').textContent = lab; cv.querySelector('.ex').textContent = lab;
+      if (covObs) covObs.observe(cv); else wantCover(cv);
+      const title = cleanTitle(b.n.replace(/\.[^.]+$/, ''));
+      d.querySelector('.t').textContent = title;
+      const m = d.querySelector('.m');
+      const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = [fmtSize(b.s), b.src].filter(Boolean).join(' · '); m.append(tx);
+      const rt = document.createElement('button'); rt.className = 'rt' + (b.rv && b.rv.r ? '' : ' no'); rt.textContent = b.rv && b.rv.r ? '★ ' + b.rv.r : '☆ Nilai'; rt.setAttribute('aria-label', 'Beri rating dan ulasan'); m.append(rt);
+      const openRv = e => { e.stopPropagation(); openReview(b.k, title, b.own ? () => { native('removeEntry', 'lib', b.u); renderLib(); } : null); };
+      d.querySelector('.mo').onclick = openRv; rt.onclick = openRv;
+      d.onclick = () => { if (native('openDoc', b.u, b.n) !== true) toast2('Buku tidak bisa dibuka. Mungkin file sudah dipindah atau dihapus.'); else $('loading').textContent = 'Membuka…'; };
+      box.append(d);
+    });
+    if (items.length > 300) { const p = document.createElement('div'); p.className = 'note'; p.textContent = 'Menampilkan 300 dari ' + items.length + '. Gunakan pencarian.'; box.append(p); }
+  }
+  function paintCoverEl(cv, data) { if (!data) return; const im = cv.querySelector('img'); im.src = data; im.style.display = ''; cv.querySelector('.bd').style.display = 'none'; cv.querySelector('.ex').style.display = ''; }
+  function scanAll() { (readLib().folders || []).forEach(f => { scanning++; native('scan', f.u); }); }
+  window.libChanged = () => { renderLib(); scanAll(); };
+  window.folderScanned = (uri, json) => { scanning = Math.max(0, scanning - 1); try { store.set('scan:' + uri, JSON.parse(json)); } catch {} renderLib(); };
+  if (hasNative) {
+    $('addBooks').textContent = '+ Buku';
+    $('addFolder').textContent = '+ Folder';
+    $('addBooks').onclick = () => native('addBooks');
+    $('addFolder').onclick = () => native('addFolder');
+    $('folderBtn').onclick = () => { fsList(); fs.classList.add('on'); };
+    $('libRefresh').onclick = () => { store.set('artSalt', artSalt() + 1); artCache.clear(); scanAll(); renderHistory(); toast2('Memindai ulang & mengacak cover…'); };
+    $('libQ').oninput = renderLib;
+    try { $('libSort').value = localStorage.getItem('libSort') || 'az'; } catch {}
+    $('libSort').onchange = () => { try { localStorage.setItem('libSort', $('libSort').value); } catch {} renderLib(); };
+    renderLib(); scanAll();
+  }
+
+  $('file').addEventListener('change', e => { if (e.target.files.length) openFiles(e.target.files); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+  window.addEventListener('drop', e => { if (e.dataTransfer.files.length) openFiles(e.dataTransfer.files); });
+  renderHistory();
+})();
+</script>
+</body>
+</html>
