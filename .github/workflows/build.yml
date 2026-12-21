@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Buka paket
-        run: unzip -o pustaka.zip
+        run: |
+          unzip -o pustaka.zip
+          sed -i 's/versionCode (/versionCode = (/' app/build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
